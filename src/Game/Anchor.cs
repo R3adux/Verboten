@@ -1,0 +1,251 @@
+using System;
+using System.Collections.Generic;
+using Assets.Scripts;
+using Assets.Scripts.GridSystem;
+using Assets.Scripts.Networking;
+using Assets.Scripts.Objects;
+using Assets.Scripts.Objects.Electrical;
+using Assets.Scripts.Objects.Entities;
+using HarmonyLib;
+using UnityEngine;
+using Verboten.Core;
+
+namespace Verboten.Game
+{
+    public static class Anchor
+    {
+        private const string AnchorName = "autolathe";
+        private static bool _validated;
+
+        public static void Register()
+        {
+            var t = typeof(Anchor);
+            Hooks.Add(Hooks.Kind.Feature, "Claim by building an autolathe", "Structure.SetStructureData",
+                () => AccessTools.Method(typeof(Structure), "SetStructureData",
+                    new[] { typeof(Quaternion), typeof(ulong), typeof(Grid3), typeof(int) }),
+                t, postfix: nameof(StructureCreatedPostfix));
+            Hooks.Add(Hooks.Kind.Feature, "Shrink a claim when something in it is removed; hand over or end it with its autolathe", "OnServer.Destroy",
+                () => AccessTools.Method(typeof(OnServer), "Destroy", new[] { typeof(Thing) }),
+                t, prefix: nameof(DestroyPrefix));
+        }
+
+        public static bool IsAnchor(Thing thing) => thing is Autolathe;
+
+        private static bool InWorld =>
+            GameManager.RunSimulation &&
+            (GameManager.GameState == GameState.Running || GameManager.GameState == GameState.Paused);
+
+        private static void StructureCreatedPostfix(Structure __instance, ulong __1)
+        {
+            try
+            {
+                if (!InWorld || __instance == null) return;
+                if (!TryGetBuilder(__1, out ulong builder, out string name)) return;
+                if (Pins.IsLocked(builder)) return;
+
+                var p = __instance.Position;
+                if (!IsAnchor(__instance))
+                {
+                    ClaimActions.FollowBase(builder, p);
+                    ForCommunity(__instance, builder, p);
+                    BuildGuide.OnBuilt(builder, name, p);
+                    return;
+                }
+
+                var index = Plugin.Store.Index;
+                var inside = index.At(p.x, p.z);
+                if (inside != null)
+                {
+                    if (inside.RoleOf(builder) == Role.Owner || inside.RoleOf(builder) == Role.Friend)
+                        Notify.Chat(builder, L.T("anchor.backup", ("anchor", L.Anchor), ("claim", inside.DisplayName)));
+                    ClaimActions.FollowBase(builder, p);
+                    ForCommunity(__instance, builder, p);
+                    return;
+                }
+                bool open = index.AbandonedAt(p.x, p.z) == null;
+                if (open && ClaimActions.FollowBase(builder, p, hint: false, ownOnly: true)) { ForCommunity(__instance, builder, p); Backup(builder, p); return; }
+                var result = ClaimActions.CanFound(builder) ? ClaimActions.CreateFromAnchor(builder, name, p, __instance.ReferenceId) : null;
+                if (result == null || !result.Success)
+                {
+                    if (open && ClaimActions.FollowBase(builder, p, hint: false)) { ForCommunity(__instance, builder, p); Backup(builder, p); return; }
+                    if (result == null) { Notify.Chat(builder, L.T("eval.limit", ("max", ClaimActions.MaxClaims))); return; }
+                    Plugin.Log.LogInfo($"{AnchorName} built by {name} ({builder}): {result.Message}");
+                    Notify.Popup(builder, Texts.Refused(result.Message, result.Hint));
+                    BorderDisplay.ShowNear(builder, BorderDisplay.Duration);
+                    return;
+                }
+                Plugin.Log.LogInfo($"{AnchorName} built by {name} ({builder}): {result.Message}");
+                Notify.Popup(builder, result.TookOver ? Texts.TakenOver(result.Claim) : Texts.Created(result.Claim, result.Note, Texts.PinTipFor(builder)));
+                BorderDisplay.ShowNewClaim(builder, result.Claim);
+                BuildGuide.MarkShown(builder);
+            }
+            catch (Exception ex)
+            {
+                Plugin.Log.LogError($"Creating a claim for a new {AnchorName} failed: {ex}");
+            }
+        }
+
+        private static void ForCommunity(Structure s, ulong builder, Vector3 p)
+        {
+            var home = Plugin.Store.Index.At(p.x, p.z);
+            if (home == null || !home.IsServerOwned || home.RoleOf(builder) != Role.Owner) return;
+            s.OwnerClientId = Claim.ServerOwner;
+        }
+
+        private static void Backup(ulong builder, Vector3 p)
+        {
+            var home = Plugin.Store.Index.At(p.x, p.z);
+            if (home != null) Notify.Chat(builder, L.T("anchor.backup", ("anchor", L.Anchor), ("claim", home.DisplayName)));
+        }
+
+        private static bool TryGetBuilder(ulong claimedOwner, out ulong steamId, out string name)
+        {
+            steamId = 0;
+            name = null;
+            switch (SenderContext.CurrentOrigin)
+            {
+                case SenderContext.Origin.Network:
+                    if (!SenderContext.TryGetSender(out var sender) || sender.SteamId != claimedOwner) return false;
+                    steamId = sender.SteamId;
+                    name = World.NameOf(steamId);
+                    return true;
+                case SenderContext.Origin.Local:
+                    var host = GameManager.IsBatchMode ? null : Human.LocalHuman;
+                    if (host == null) return false;
+                    steamId = Identity.SteamIdOf(host);
+                    name = Identity.NameOf(host);
+                    return Identity.IsValidSteamId(steamId) && steamId == claimedOwner;
+                default:
+                    return false;
+            }
+        }
+
+        private static void DestroyPrefix(Thing __0)
+        {
+            try
+            {
+                if (!InWorld || !(__0 is Structure)) return;
+                ulong remover = Remover();
+                if (IsAnchor(__0))
+                {
+                    var claim = Plugin.Store.Index.ByAnchor(__0.ReferenceId);
+                    if (claim != null) AnchorGone(claim, __0.ReferenceId, remover);
+                }
+                ClaimActions.Removed(__0.Position, remover);
+            }
+            catch (Exception ex)
+            {
+                Plugin.Log.LogError($"Handling a removed structure failed: {ex}");
+            }
+        }
+
+        private static ulong Remover()
+        {
+            switch (SenderContext.CurrentOrigin)
+            {
+                case SenderContext.Origin.Network:
+                    return SenderContext.TryGetSender(out var sender) ? sender.SteamId : 0;
+                case SenderContext.Origin.Local:
+                    var host = GameManager.IsBatchMode ? null : Human.LocalHuman;
+                    return host != null ? Identity.SteamIdOf(host) : 0;
+                default:
+                    return 0;
+            }
+        }
+
+        private static void AnchorGone(Claim claim, long anchorId, ulong remover)
+        {
+            if (!claim.IsActive)
+            {
+                Plugin.Store.Update(claim.Id, c => c.AnchorId = 0);
+                return;
+            }
+            ulong told = claim.IsServerOwned ? remover : claim.OwnerId;
+            bool tell = Identity.IsValidSteamId(told);
+            var next = ClaimActions.HandOver(claim, anchorId);
+            if (next != null)
+            {
+                Plugin.Log.LogInfo($"{claim.DisplayName}: anchor moved to #{next.ReferenceId}.");
+                if (tell)
+                    Notify.Chat(told, L.T("anchor.handover", ("claim", claim.DisplayName), ("anchor", L.Anchor),
+                        ("x", $"{next.Position.x:0}"), ("z", $"{next.Position.z:0}")));
+                return;
+            }
+            Plugin.Log.LogInfo($"{claim.DisplayName} ended: its {AnchorName} was removed or destroyed.");
+            if (tell) Notify.Popup(told, Texts.Ended(claim));
+        }
+
+        public static void ValidateAfterLoad()
+        {
+            if (_validated || !GameManager.RunSimulation) return;
+            _validated = true;
+            try
+            {
+                foreach (var claim in new List<Claim>(Plugin.Store.Index.Claims))
+                {
+                    if (claim.AnchorId == 0) continue;
+                    var anchor = Thing.Find(claim.AnchorId);
+                    bool exists = anchor != null && !anchor.BeingDestroyed;
+                    if (exists && IsAnchor(anchor)) continue;
+                    Plugin.Log.LogWarning(exists
+                        ? $"{claim.DisplayName}: its anchor (#{claim.AnchorId}) is no {AnchorName}."
+                        : $"{claim.DisplayName}: its {AnchorName} (#{claim.AnchorId}) no longer exists.");
+                    AnchorGone(claim, claim.AnchorId, 0);
+                }
+                Markers.Update();
+            }
+            catch (Exception ex)
+            {
+                Plugin.Log.LogError($"Checking claim anchors failed: {ex}");
+            }
+        }
+
+        public static void OnWorldLeft() => _validated = false;
+    }
+
+    public static class Notify
+    {
+        public static bool IsHost(ulong steamId) =>
+            !GameManager.IsBatchMode && Human.LocalHuman != null && Identity.SteamIdOf(Human.LocalHuman) == steamId;
+
+        public static Client ClientOf(ulong steamId)
+        {
+            foreach (var client in NetworkBase.Clients)
+                if (client != null && !client.IsHost && client.ClientId == steamId) return client;
+            return null;
+        }
+
+        public static void Popup(ulong steamId, string text)
+        {
+            text = Texts.Style(text);
+            try
+            {
+                if (IsHost(steamId)) { AnnounceMessage.Display(text); return; }
+                var client = ClientOf(steamId);
+                if (client == null) return;
+                var parts = WindowParts.Split(text);
+                for (int i = parts.Count - 1; i >= 0; i--)
+                    NetworkServer.SendToClient(new AnnounceMessage { AnnounceText = parts[i] }, NetworkChannel.GeneralTraffic, client);
+            }
+            catch (Exception ex)
+            {
+                Plugin.Log.LogWarning($"Could not show a message to {steamId}: {ex.Message}");
+            }
+        }
+
+        public static void Chat(ulong steamId, string text)
+        {
+            if (IsHost(steamId)) { Identity.PrintLocal(text); return; }
+            RemoteChat.SendPrivate(ClientOf(steamId), text);
+        }
+
+        public static bool IsHere(ulong steamId) => IsHost(steamId) || ClientOf(steamId) != null;
+
+        public static void Tell(ulong steamId, string text)
+        {
+            if (!Identity.IsValidSteamId(steamId) || string.IsNullOrEmpty(text)) return;
+            if (IsHere(steamId)) Chat(steamId, text);
+            else Plugin.Players.GetOrAdd(steamId).Notices.Add(text);
+        }
+    }
+}
