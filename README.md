@@ -48,7 +48,7 @@ Everything else is in `/claim help 3`.
 ![Für Gastgeber · for hosts](docs/workshop/gastgeber.png)
 
 1. Install BepInEx 5 and [StationeersLaunchPad](https://github.com/StationeersLaunchPad/StationeersLaunchPad) on the machine that runs the world.
-2. Subscribe on the Steam Workshop, start the world, done.
+2. Subscribe on the [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3860511422), start the world, done.
 3. Dedicated server: grab the [latest release](https://github.com/R3adux/Verboten/releases/latest) and unpack it into the server's mods folder.
 
 Settings in `BepInEx/config/verboten.stationeers.cfg`:
@@ -77,7 +77,7 @@ Admins can rename, delete, hand over and list all bases and reset PINs. `/claim 
   <img src="docs/workshop/slogan-hell.png" alt="Vertrauen ist gut, Verboten ist besser · Trust is good, Verboten is better">
 </picture>
 
-Bugs go in the Workshop comments, ideally with `BepInEx/LogOutput.log`.
+Bugs go in the [Workshop comments](https://steamcommunity.com/sharedfiles/filedetails/comments/3860511422), ideally with `BepInEx/LogOutput.log`.
 
 *Deutsch: Mit Language = Deutsch in der Konfigurationsdatei sind alle Texte im Spiel auf Deutsch.*
 

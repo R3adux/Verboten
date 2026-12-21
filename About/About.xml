@@ -66,6 +66,7 @@ Admins can rename, delete, hand over and list all bases and reset PINs. /claim o
 Bugs go in the comments, ideally with BepInEx/LogOutput.log.
 [i]Deutsch: Mit Language = Deutsch in der Konfigurationsdatei sind alle Texte im Spiel auf Deutsch.[/i]
 ]]></Description>
+    <WorkshopHandle>3860511422</WorkshopHandle>
     <Tags />
     <Dependencies />
     <LoadBefore />
