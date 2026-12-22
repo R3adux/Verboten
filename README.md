@@ -18,7 +18,7 @@ Strangers can stare at your base all day. Touching it is verboten. And no, a hac
 
    ![A stranger thrown out](docs/workshop/rauswurf.gif)
 
-5. Inside your claim strangers can't build, tear down, open crates, use machines, dig, touch your animals or shoot. Junk they throw over the fence lands back at their feet, their robots stay outside, and you get told who tried what.
+5. Inside your claim strangers can't build, tear down, open crates, use machines, dig, touch your animals or shoot. Junk they throw over the fence lands back at their feet and you get told who tried what.
 
    ![A grenade thrown over the fence lands back](docs/workshop/granate.gif)
 
@@ -40,8 +40,6 @@ Strangers can stare at your base all day. Touching it is verboten. And no, a hac
 /claim remove <player>      end a friendship or guest entry
 /claim pin <code>           IP servers: keeps your bases yours
 ```
-
-Everything else is in `/claim help 3`.
 
 ![The help window with the map](docs/workshop/hilfe.png)
 
