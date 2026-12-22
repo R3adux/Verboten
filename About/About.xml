@@ -16,7 +16,7 @@ Strangers can stare at your base all day. Touching it is verboten. And no, a hac
 [*]Guests can come in and open doors. That's it.
 [*]Strangers get a warning at the border. Walk in anyway and they've got 5 seconds before the server throws them out. Third time, they get a 30 minute timeout.
 [img]https://raw.githubusercontent.com/R3adux/Verboten/main/docs/workshop/rauswurf.gif[/img]
-[*]Inside your claim strangers can't build, tear down, open crates, use machines, dig, touch your animals or shoot. Junk they throw over the fence lands back at their feet, their robots stay outside, and you get told who tried what.
+[*]Inside your claim strangers can't build, tear down, open crates, use machines, dig, touch your animals or shoot. Junk they throw over the fence lands back at their feet and you get told who tried what.
 [img]https://raw.githubusercontent.com/R3adux/Verboten/main/docs/workshop/granate.gif[/img]
 [*]Fire and gas are off limits too. Strangers and guests can't light flares, weld, arm grenades, use extinguishers, open tanks or fly gas jetpacks in your base. Anything else they bring gets switched off, except suit, helmet, lights, tablet and tools.
 [*]Explosions don't hurt your claim, no matter who blew what up. Only your own machines going boom inside your base can still wreck it.
@@ -34,7 +34,7 @@ Strangers can stare at your base all day. Touching it is verboten. And no, a hac
 /claim yes                  accept
 /claim remove <player>      end a friendship or guest entry
 /claim pin <code>           IP servers: keeps your bases yours[/code]
-Everything else is in /claim help 3.
+
 [img]https://raw.githubusercontent.com/R3adux/Verboten/main/docs/workshop/hilfe.png[/img]
 
 [img]https://raw.githubusercontent.com/R3adux/Verboten/main/docs/workshop/gastgeber.png[/img]
@@ -66,6 +66,9 @@ Admins can rename, delete, hand over and list all bases and reset PINs. /claim o
 Bugs go in the comments, ideally with BepInEx/LogOutput.log.
 [i]Deutsch: Mit Language = Deutsch in der Konfigurationsdatei sind alle Texte im Spiel auf Deutsch.[/i]
 ]]></Description>
+    <ChangeLog><![CDATA[Fixed: new players could get stuck on "Game paused" right after joining. Sorry about that one.
+Fixed: the kick countdown kept running while the game was paused for someone joining.
+Fixed: stuff thrown right before such a pause could stay in someone else's base.]]></ChangeLog>
     <WorkshopHandle>3860511422</WorkshopHandle>
     <Tags />
     <Dependencies />
