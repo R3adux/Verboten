@@ -56,7 +56,8 @@ namespace Verboten.Game
 
         private static void OnMinute()
         {
-            foreach (var (id, name) in OnlinePlayers()) Plugin.Players.Seen(id, name, World.Minute);
+            foreach (var (id, name) in OnlinePlayers())
+                if (Greeted.Contains(id)) Plugin.Players.Seen(id, name, World.Minute);
 
             int expiry = Math.Max(1, Plugin.Settings.ClaimExpiryDays.Value) * 1440;
             var comeBack = new List<Claim>();
@@ -120,6 +121,7 @@ namespace Verboten.Game
 
                 if (!Greeted.Contains(id))
                 {
+                    if (World.IsJoinPause) continue;
                     Greeted.Add(id);
                     Joined(id, name);
                 }

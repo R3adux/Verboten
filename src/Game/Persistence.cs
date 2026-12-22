@@ -226,6 +226,7 @@ namespace Verboten.Game
                     BuildGuide.Reset();
                     ClaimActions.Reset();
                     Commands.Reset();
+                    Notify.Reset();
                     Throws.Reset();
                     Payloads.Reset();
                     Rockets.Reset();

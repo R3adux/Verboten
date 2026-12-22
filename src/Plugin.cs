@@ -10,7 +10,7 @@ namespace Verboten
     {
         public const string Guid = "verboten.stationeers";
         public const string Name = "Verboten";
-        public const string Version = "1.0.0";
+        public const string Version = "1.0.1";
 
         internal static ManualLogSource Log;
         internal static Settings Settings;
@@ -56,6 +56,7 @@ namespace Verboten
             {
                 Game.SenderContext.Tick();
                 Game.Upkeep.Tick();
+                Game.Notify.Tick();
                 Game.Trespass.Tick();
                 Game.Robots.Tick();
                 Game.Flares.Tick();

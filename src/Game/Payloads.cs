@@ -60,7 +60,7 @@ namespace Verboten.Game
                 if (!__state.InBay || __instance == null || __instance.ParentSlot != null || !GameManager.RunSimulation) return;
                 if (Plugin.Store.Index.Count == 0) return;
                 Items.RemoveAll(w => w.Thing == __instance);
-                float now = Time.unscaledTime;
+                float now = Time.time;
                 var watched = new Watched { Thing = __instance, Sender = __state.Builder, Since = now, Until = now + MaxWatch };
                 Items.Add(watched);
                 Check(watched);
@@ -74,7 +74,7 @@ namespace Verboten.Game
         public static void Tick()
         {
             if (Items.Count == 0) return;
-            float now = Time.unscaledTime;
+            float now = Time.time;
             for (int i = Items.Count - 1; i >= 0; i--)
             {
                 var w = Items[i];

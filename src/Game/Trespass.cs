@@ -22,6 +22,7 @@ namespace Verboten.Game
         private sealed class Inside
         {
             public string ClaimId;
+            public float Wait;
             public float Deadline;
             public float LeftAt;
         }
@@ -51,6 +52,11 @@ namespace Verboten.Game
         {
             if (!GameManager.RunSimulation || GameManager.GameState != GameState.Running) return;
             float now = Time.unscaledTime;
+            if (World.IsJoinPause)
+            {
+                foreach (var c in Countdowns.Values) c.Deadline = now + c.Wait;
+                return;
+            }
             if (now < _next) return;
             _next = now + Interval;
 
@@ -123,7 +129,7 @@ namespace Verboten.Game
             if (!Countdowns.TryGetValue(id, out var c) || c.ClaimId != claim.Id)
             {
                 float wait = claimCameToThem ? Mathf.Max(Grace, KickAfter) : KickAfter;
-                Countdowns[id] = new Inside { ClaimId = claim.Id, Deadline = now + wait };
+                Countdowns[id] = new Inside { ClaimId = claim.Id, Wait = wait, Deadline = now + wait };
                 Notify.Chat(id, L.T("trespass.inside", ("claim", claim.DisplayName), ("seconds", $"{wait:0}")));
                 Incidents.Add(claim, L.T("incident.entered", ("player", Identity.NameOf(human))));
                 return;

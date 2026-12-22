@@ -31,14 +31,14 @@ namespace Verboten.Game
                 Thing = thing,
                 Thrower = thrower,
                 From = throwerBody.Position + Vector3.up * 0.5f,
-                Until = Time.unscaledTime + WatchFor,
+                Until = Time.time + WatchFor,
             });
         }
 
         public static void Tick()
         {
             if (Items.Count == 0) return;
-            float now = Time.unscaledTime;
+            float now = Time.time;
             var index = Plugin.Store.Index;
             for (int i = Items.Count - 1; i >= 0; i--)
             {

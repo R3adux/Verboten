@@ -215,8 +215,15 @@ namespace Verboten.Game
             return null;
         }
 
+        private static readonly List<(ulong SteamId, string Text)> Waiting = new List<(ulong, string)>();
+
         public static void Popup(ulong steamId, string text)
         {
+            if (World.IsJoinPause)
+            {
+                Waiting.Add((steamId, text));
+                return;
+            }
             text = Texts.Style(text);
             try
             {
@@ -232,6 +239,16 @@ namespace Verboten.Game
                 Plugin.Log.LogWarning($"Could not show a message to {steamId}: {ex.Message}");
             }
         }
+
+        public static void Tick()
+        {
+            if (Waiting.Count == 0 || World.IsJoinPause) return;
+            var due = Waiting.ToArray();
+            Waiting.Clear();
+            foreach (var (steamId, text) in due) Popup(steamId, text);
+        }
+
+        public static void Reset() => Waiting.Clear();
 
         public static void Chat(ulong steamId, string text)
         {

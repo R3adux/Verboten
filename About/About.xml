@@ -2,7 +2,7 @@
 <ModMetadata xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
     <Name>Verboten - Base Claims &amp; Anti-Griefing (server-only)</Name>
     <Author>Readux</Author>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <Description><![CDATA[[h1]Build an autolathe. Your base is protected.[/h1]
 Base claims and anti-griefing for multiplayer. Only the host or dedicated server needs it, players join with a plain game.
 

@@ -21,6 +21,8 @@ namespace Verboten.Game
             }
         }
 
+        public static bool IsJoinPause => NetworkBase.IsPaused && WorldManager.IsGamePaused;
+
         public static List<LandingZone> LandingZones()
         {
             var list = new List<LandingZone>();
