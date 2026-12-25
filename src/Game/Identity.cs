@@ -81,7 +81,14 @@ namespace Verboten.Game
         {
             if (actor == null) return false;
             if (actor.IsConsole || actor.IsLocalHost || actor.ServerAdmin) return true;
-            return actor.Verified && IsAdminId(actor.SteamId);
+            return IsProvenAdmin(actor.SteamId);
+        }
+
+        public static bool IsProvenAdmin(ulong id)
+        {
+            if (!IsAdminId(id)) return false;
+            var client = Notify.ClientOf(id);
+            return client != null && SenderContext.IsProven(client.connectionId, id);
         }
 
         public static bool IsAdminId(ulong id) => IsValidSteamId(id) && Admins().Contains(id);

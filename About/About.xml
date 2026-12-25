@@ -2,7 +2,7 @@
 <ModMetadata xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
     <Name>Verboten - Base Claims &amp; Anti-Griefing (server-only)</Name>
     <Author>Readux</Author>
-    <Version>1.0.1</Version>
+    <Version>1.0.2</Version>
     <Description><![CDATA[[h1]Build an autolathe. Your base is protected.[/h1]
 Base claims and anti-griefing for multiplayer. Only the host or dedicated server needs it, players join with a plain game.
 
@@ -14,7 +14,7 @@ Strangers can stare at your base all day. Touching it is verboten. And no, a hac
 [img]https://raw.githubusercontent.com/R3adux/Verboten/main/docs/workshop/fackeln.gif[/img]
 [*]Friends can do everything you can, on your bases and theirs. Only adding or removing people stays with the owner. If one of you ends the friendship, it ends for both.
 [*]Guests can come in and open doors. That's it.
-[*]Strangers get a warning at the border. Walk in anyway and they've got 5 seconds before the server throws them out. Third time, they get a 30 minute timeout.
+[*]Strangers get a warning at the border. Walk in anyway and they've got 15 seconds before the server throws them out. Third time, they get a 30 minute timeout.
 [img]https://raw.githubusercontent.com/R3adux/Verboten/main/docs/workshop/rauswurf.gif[/img]
 [*]Inside your claim strangers can't build, tear down, open crates, use machines, dig, touch your animals or shoot. Junk they throw over the fence lands back at their feet and you get told who tried what.
 [img]https://raw.githubusercontent.com/R3adux/Verboten/main/docs/workshop/granate.gif[/img]
@@ -49,11 +49,11 @@ Settings in BepInEx/config/verboten.stationeers.cfg:
 [tr][td]Language[/td][td]English[/td][td]English or Deutsch[/td][/tr]
 [tr][td]ClaimsPerPlayer[/td][td]3[/td][td]claims per player[/td][/tr]
 [tr][td]ClaimExpiryDays[/td][td]7[/td][td]server days until an unattended base turns derelict[/td][/tr]
-[tr][td]KickAfterSeconds[/td][td]5[/td][td]how long strangers may stay inside, 2 to 60[/td][/tr]
+[tr][td]KickAfterSeconds[/td][td]15[/td][td]how long strangers may stay inside, 2 to 60[/td][/tr]
 [tr][td]BuildingInLandingZone[/td][td]true[/td][td]false: only admins build at the landing zone[/td][/tr]
-[tr][td]AdminSteamIds[/td][td]empty[/td][td]more admins, the host always is one[/td][/tr]
+[tr][td]AdminSteamIds[/td][td]empty[/td][td]more admins, the host always is one. Over IP they need a PIN first[/td][/tr]
 [/table]
-Admins can rename, delete, hand over and list all bases and reset PINs. /claim owner server gives a base to the server. Anyone can visit it and open doors, only admins can change it, and it never turns derelict.
+Admins can rename, delete, hand over and list all bases and reset PINs. On dedicated servers everyone joins over IP, so do it in this order: join, set a PIN with /claim pin, then put your SteamID into AdminSteamIds and restart. Pick a long one, it's all that keeps others from being you. /claim owner server gives a base to the server. Anyone can visit it and open doors, only admins can change it, and it never turns derelict.
 
 [img]https://raw.githubusercontent.com/R3adux/Verboten/main/docs/workshop/gut-zu-wissen.png[/img]
 [list]
@@ -66,9 +66,13 @@ Admins can rename, delete, hand over and list all bases and reset PINs. /claim o
 Bugs go in the comments, ideally with BepInEx/LogOutput.log.
 [i]Deutsch: Mit Language = Deutsch in der Konfigurationsdatei sind alle Texte im Spiel auf Deutsch.[/i]
 ]]></Description>
-    <ChangeLog><![CDATA[Fixed: new players could get stuck on "Game paused" right after joining. Sorry about that one.
-Fixed: the kick countdown kept running while the game was paused for someone joining.
-Fixed: stuff thrown right before such a pause could stay in someone else's base.]]></ChangeLog>
+    <ChangeLog><![CDATA[Strangers now get 15 seconds instead of 5. If your server already has a config, change KickAfterSeconds yourself.
+Fixed: bases near the landing zone could stick out of their claim, so parts of them weren't protected. Claims can now go up to 10 m from the spawn area, and old ones grow by themselves when the server starts.
+If something still isn't covered, the window tells you when you build the autolathe.
+Fixed: with a friend invite still open you could get thrown out at the base of whoever invited you.
+Guests get told that it's only for that one base.
+Also fixed one of the game's own bugs: whoever got kicked or lost the connection stayed in everyone else's player list.
+Admins over IP work everywhere now, but they need a PIN first: /claim pin, then put the SteamID into AdminSteamIds, then restart.]]></ChangeLog>
     <WorkshopHandle>3860511422</WorkshopHandle>
     <Tags />
     <Dependencies />

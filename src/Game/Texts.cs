@@ -14,7 +14,7 @@ namespace Verboten.Game
             get
             {
                 var zones = World.LandingZones();
-                return zones.Count > 0 ? zones[0].ProtectedRadius : 50f;
+                return zones.Count > 0 ? zones[0].ClaimRadius : 40f;
             }
         }
 
@@ -35,7 +35,7 @@ namespace Verboten.Game
         public static string PinTipFor(ulong steamId)
         {
             var client = Notify.ClientOf(steamId);
-            if (client == null || SenderContext.IsVerifiedConnection(client.connectionId, steamId) || Pins.HasPin(steamId)) return null;
+            if (client == null || SenderContext.IsVerifiedConnection(client.connectionId, steamId) || Pins.HasPin(steamId) || Identity.IsAdminId(steamId)) return null;
             return L.T("pin.tip", ("max", Pin.MaxLength));
         }
 
@@ -140,7 +140,7 @@ namespace Verboten.Game
         private static string Title(string text) => $"<align=center><size=115%><b><{Danger}>" + text + "</color></b></size></align>";
 
         private static readonly System.Text.RegularExpressions.Regex CommandPattern = new System.Text.RegularExpressions.Regex(
-            @"/claim(?: (?:help|check|show|find|info|add|remove|name|owner|delete|take|pin|list|status))?" +
+            @"/claim(?: (?:help|check|show|find|info|add|yes|remove|name|owner|delete|take|pin|list|status))?" +
             @"(?: (?:<[^<>]+>|\[[^\]]+\]|\d+(?:–\d+)?|gast|guest|off|aus))*");
 
         public static string Style(string text) =>
@@ -167,15 +167,15 @@ namespace Verboten.Game
 
         public static string Invitation(string from, int minutes) => Join(
             $"<b><{Accent}>" + L.T("invite.title", ("player", from)) + "</color></b>\n" +
+            L.T("invite.answer", ("min", minutes)),
             L.T("invite.rights"),
             $"<b><{Danger}>" + L.T("invite.warning", ("player", from)) + "</color></b>",
-            L.T("invite.end"),
-            L.T("invite.answer", ("min", minutes)));
+            L.T("invite.end"));
 
         public static string Handover(string from, Claim c, int maxClaims, int minutes) => Join(
             $"<b><{Accent}>" + L.T("handover.title", ("player", from), ("claim", c.DisplayName)) + "</color></b>\n" +
-            (c.IsServerOwned ? L.T("handover.text_server", ("max", maxClaims)) : L.T("handover.text", ("old", c.OwnerName), ("max", maxClaims))),
-            L.T("invite.answer", ("min", minutes)));
+            L.T("invite.answer", ("min", minutes)),
+            c.IsServerOwned ? L.T("handover.text_server", ("max", maxClaims)) : L.T("handover.text", ("old", c.OwnerName), ("max", maxClaims)));
 
         public static string CheatsDisabled => L.T("cheats.disabled");
 

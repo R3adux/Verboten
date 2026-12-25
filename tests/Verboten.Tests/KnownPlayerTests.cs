@@ -99,6 +99,22 @@ namespace Verboten.Tests
         }
 
         [Fact]
+        public void ANewPin_ForgetsTheAddressesFromBefore()
+        {
+            var list = new KnownPlayerList();
+            string someone = AddressHash.Of(Bob, "9.9.9.9"), home = AddressHash.Of(Bob, "1.2.3.4");
+            list.RecordAddress(Bob, someone);
+            list.GetOrAdd(Bob).SetPin("geheim");
+            list.RecordAddress(Bob, home);
+            Assert.True(Pin.Matches(list.Get(Bob), "geheim"));
+            Assert.True(list.KnowsAddress(Bob, home));
+            Assert.False(list.KnowsAddress(Bob, someone));
+            list.Get(Bob).SetPin("neu");
+            Assert.False(list.KnowsAddress(Bob, home));
+            Assert.False(Pin.Matches(list.Get(Bob), "geheim"));
+        }
+
+        [Fact]
         public void PinAndAddresses_SurviveSaving()
         {
             var list = new KnownPlayerList();

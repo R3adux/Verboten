@@ -19,6 +19,12 @@ namespace Verboten.Core
         [XmlElement("Address")] public List<string> AddressHashes = new List<string>();
         [XmlElement("Notice")] public List<string> Notices = new List<string>();
 
+        public void SetPin(string pin)
+        {
+            PinHash = Pin.Hash(SteamId, pin);
+            AddressHashes.Clear();
+        }
+
         public KnownPlayer Clone() => new KnownPlayer
         {
             SteamId = SteamId,

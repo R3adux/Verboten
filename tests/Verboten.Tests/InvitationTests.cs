@@ -55,6 +55,32 @@ namespace Verboten.Tests
         }
 
         [Fact]
+        public void AnOpenFriendshipOffer_LetsThePlayerInAtTheInvitersOnly()
+        {
+            var invites = new Invitations();
+            Claim mine = Make.Claim(0, 0, owner: Owner), mineToo = Make.Claim(100, 0, owner: Owner), theirs = Make.Claim(200, 0, owner: Other);
+            Assert.False(invites.LetsIn(Rion, mine, 0f));
+            Assert.True(invites.Add(new Invitations.Invite { Player = Rion, From = Owner }, 0f));
+            Assert.True(invites.LetsIn(Rion, mine, 1f));
+            Assert.True(invites.LetsIn(Rion, mineToo, Invitations.ValidFor));
+            Assert.False(invites.LetsIn(Rion, theirs, 1f));
+            Assert.False(invites.LetsIn(Other, mine, 1f));
+            Assert.False(invites.LetsIn(Rion, null, 1f));
+            Assert.False(invites.LetsIn(Rion, mine, Invitations.ValidFor + 1f));
+        }
+
+        [Fact]
+        public void AnOpenHandover_LetsThePlayerInOnThatClaimOnly()
+        {
+            var invites = new Invitations();
+            Claim offered = Make.Claim(0, 0, owner: Owner), another = Make.Claim(100, 0, owner: Owner), admins = Make.Claim(200, 0, owner: Other);
+            Assert.True(invites.Add(new Invitations.Invite { Player = Rion, From = Other, ClaimId = offered.Id, Role = Role.Owner, OwnerThen = Owner }, 0f));
+            Assert.True(invites.LetsIn(Rion, offered, 1f));
+            Assert.False(invites.LetsIn(Rion, another, 1f));
+            Assert.False(invites.LetsIn(Rion, admins, 1f));
+        }
+
+        [Fact]
         public void Drop_EndsTheInvitationsBetweenTwo_BothWays()
         {
             var invites = new Invitations();

@@ -10,7 +10,7 @@ namespace Verboten
     {
         public const string Guid = "verboten.stationeers";
         public const string Name = "Verboten";
-        public const string Version = "1.0.1";
+        public const string Version = "1.0.2";
 
         internal static ManualLogSource Log;
         internal static Settings Settings;

@@ -27,6 +27,13 @@ namespace Verboten.Core
             return null;
         }
 
+        public bool LetsIn(ulong player, Claim claim, float now)
+        {
+            var invite = Open(player, now);
+            if (invite == null || claim == null) return false;
+            return invite.Role == Role.Owner ? invite.ClaimId == claim.Id : invite.From == claim.OwnerId;
+        }
+
         public bool Add(Invite invite, float now)
         {
             if (Open(invite.Player, now) != null) return false;

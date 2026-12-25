@@ -61,15 +61,6 @@ namespace Verboten.Game
             _next = now + Interval;
 
             var index = Plugin.Store.Index;
-            if (index.Count == 0)
-            {
-                Countdowns.Clear();
-                LastPosition.Clear();
-                _inZone.Clear();
-                _moves.Clear();
-                return;
-            }
-
             var stillInside = new HashSet<ulong>();
             var inZone = new HashSet<(ulong, string)>();
             foreach (var human in Human.AllHumans)
@@ -78,7 +69,7 @@ namespace Verboten.Game
                 if (!GameManager.IsBatchMode && human == Human.LocalHuman) continue;
                 ulong id = Identity.SteamIdOf(human);
                 if (!Identity.IsValidSteamId(id) || !Online.Contains(id)) continue;
-                if (IsVerifiedAdmin(id)) continue;
+                if (Identity.IsProvenAdmin(id)) continue;
                 if (Pins.IsLocked(id)) continue;
 
                 var p = human.Position;
@@ -89,12 +80,17 @@ namespace Verboten.Game
                 var claim = index.At(p.x, p.z);
                 if (claim != null && (claim.PermissionsOf(id) & Permission.Entry) == 0)
                 {
+                    if (Commands.IsInvited(id, claim))
+                    {
+                        Countdowns.Remove(id);
+                        continue;
+                    }
                     stillInside.Add(id);
                     HandleInside(human, id, claim, hadBefore && claim.Contains(before.x, before.z), now);
                     continue;
                 }
                 if (claim != null) continue;
-                var near = index.FirstBlockingNear(p.x, p.z, ClaimGeometry.Zone, id, Permission.Entry);
+                var near = index.FirstBlockingNear(p.x, p.z, ClaimGeometry.Zone, id, Permission.Entry, c => Commands.IsInvited(id, c));
                 if (near == null) continue;
                 Approach(id, near, now);
                 if (inZone.Add((id, near.Id)) && !_inZone.Contains((id, near.Id)) && !BorderDisplay.IsShowing(id))
@@ -200,12 +196,6 @@ namespace Verboten.Game
                     : $"Moved the character of {human.DisplayName} ({id}) out of {claim.DisplayName}{from} (player offline).");
             }
             _moves = movesNow;
-        }
-
-        private static bool IsVerifiedAdmin(ulong id)
-        {
-            var client = Notify.ClientOf(id);
-            return client != null && SenderContext.IsVerifiedConnection(client.connectionId, id) && Identity.IsAdminId(id);
         }
 
         public static void Reset()

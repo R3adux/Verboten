@@ -29,14 +29,17 @@ namespace Verboten
                 "For a bigger base, players build another autolathe at the edge: their own claims may touch.");
             ClaimExpiryDays = config.Bind("Claims", "ClaimExpiryDays", 7,
                 "Days (counted only while the server runs) without the owner or a friend online before a claim is abandoned.");
-            KickAfterSeconds = config.Bind("Claims", "KickAfterSeconds", 5,
+            KickAfterSeconds = config.Bind("Claims", "KickAfterSeconds", 15,
                 "Seconds a stranger may stay in someone else's claim before they are disconnected (2 to 60). " +
                 "Whoever had a claim come to them (created or grown around them, or their rights removed while inside) gets at least 10.");
             BuildingInLandingZone = config.Bind("Claims", "BuildingInLandingZone", true,
-                "true: everyone may build at the landing zone (spawn radius + 20 m; nobody can claim it). " +
-                "false: only admins can build or take things apart there.");
+                "true: everyone may build at the landing zone (spawn radius + 20 m). " +
+                "false: only admins can build or take things apart there. " +
+                "Either way claims stay outside spawn radius + 10 m.");
             AdminSteamIds = config.Bind("Admins", "AdminSteamIds", "",
-                "Comma-separated SteamID64 list of admins (the host is always an admin).");
+                "Comma-separated SteamID64 list of admins (the host is always an admin). " +
+                "Whoever joins over an IP address also needs a PIN, and it has to come first: " +
+                "/claim pin <code> in the game, then the SteamID here, then restart the server. Better take a long one.");
             DropOldEntries(config);
         }
 

@@ -187,6 +187,12 @@ Your base can be protected here.
 [fit.note]
 Not all of your base is covered – there are structures of {players} in it or right next to it. If you build together, add them as friends: /claim add <player>
 
+[fit.outside]
+Not all of your base is covered. Outside and not protected: {count} of your structures.
+
+[fit.another]
+Build another {anchor} there – a second claim then starts right next to it.
+
 [follow.full]
 Not protected: this stands outside {claim}, and a claim grows to {max} at most. For more room, build an {anchor} here – a second claim then starts right next to it.
 
@@ -433,7 +439,7 @@ You and {player} are friends now: each may do everything on all bases of the oth
 {claim} now also covers {player}'s part of the base: {w} x {d} m.
 
 [add.notify]
-{by} registered you as {role} on {claim}.
+{by} registered you as {role} on {claim}. This applies to this claim only.
 
 [release.edge]
 What you built at the edge of a base of {player} is no longer part of it – you may take it down and take it with you.
@@ -541,7 +547,7 @@ Only admins may give a claim to the server.
 Only a claim of your own can go to the server – {owner} can hand it to you first with /claim owner.
 
 [owner.server_rights]
-For that you need the rights on the server's claims yourself: your SteamID in AdminSteamIds and, over an IP connection, a PIN (/claim pin <code>).
+For that you need the rights on the server's claims yourself: your SteamID in AdminSteamIds and, over an IP connection, a PIN that you set before (/claim pin <code>).
 
 [owner.server_already]
 {claim} already belongs to the server.
@@ -640,6 +646,9 @@ Your PIN has been removed.
 
 [pin.length]
 A PIN has 1 to {max} characters.
+
+[pin.admin_first]
+Your SteamID is already in AdminSteamIds. Over an IP connection the PIN has to come first – otherwise anyone could pose as you, set one and be admin. So take the ID out, restart the server, set your PIN, then put the ID back and restart again.
 
 [pin.set]
 PIN on file. Should you ever join from a new address, /claim pin <your PIN> is all it takes and your bases are yours again.

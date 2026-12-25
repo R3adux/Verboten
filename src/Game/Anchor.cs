@@ -192,11 +192,12 @@ namespace Verboten.Game
                         : $"{claim.DisplayName}: its {AnchorName} (#{claim.AnchorId}) no longer exists.");
                     AnchorGone(claim, claim.AnchorId, 0);
                 }
+                ClaimActions.RegrowAll();
                 Markers.Update();
             }
             catch (Exception ex)
             {
-                Plugin.Log.LogError($"Checking claim anchors failed: {ex}");
+                Plugin.Log.LogError($"Checking the claims after loading failed: {ex}");
             }
         }
 

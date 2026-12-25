@@ -225,6 +225,8 @@ namespace Verboten.Game
         private static readonly Invitations Invites = new Invitations();
         private static int InviteMinutes => Mathf.RoundToInt(Invitations.ValidFor / 60f);
 
+        public static bool IsInvited(ulong player, Claim claim) => Invites.LetsIn(player, claim, Time.unscaledTime);
+
         private static bool Send(Actor a, Invitations.Invite invite)
         {
             if (!Notify.IsHere(invite.Player)) { a.Reply(L.T("add.offline", ("player", invite.Name))); return false; }

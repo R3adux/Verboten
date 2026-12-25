@@ -76,7 +76,7 @@ namespace Verboten.Game
 
         public static void Reset() => _barred = new HashSet<long>();
 
-        private static bool IsFree(ulong id) => Notify.IsHost(id) || (Identity.IsAdminId(id) && SenderContext.IsVerifiedPlayer(id));
+        private static bool IsFree(ulong id) => Notify.IsHost(id) || Identity.IsProvenAdmin(id);
 
         private static void CloseCanisters(Thing holder, ulong id, Claim claim, int depth)
         {

@@ -36,7 +36,7 @@ namespace Verboten.Game
                     case SenderContext.Origin.Network:
                         if (SenderContext.TryGetSender(out var sender))
                         {
-                            if (sender.Verified && Identity.IsAdminId(sender.SteamId)) return true;
+                            if (Identity.IsProvenAdmin(sender.SteamId)) return true;
                             actor = sender.SteamId;
                         }
                         break;

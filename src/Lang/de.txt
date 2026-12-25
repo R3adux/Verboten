@@ -186,6 +186,12 @@ Ihre Basis kann hier geschützt werden.
 [fit.note]
 Nicht Ihre ganze Basis ist abgedeckt – darin oder direkt daneben stehen Bauteile von: {players}. Wenn Sie gemeinsam bauen, tragen Sie diese als Freunde ein: /claim add <Spieler>
 
+[fit.outside]
+Nicht Ihre ganze Basis ist abgedeckt. Außerhalb und nicht geschützt: {count} Ihrer Bauteile.
+
+[fit.another]
+Bauen Sie dort eine weitere {anchor} – dann entsteht direkt daneben ein weiteres Grundstück.
+
 [follow.full]
 Nicht geschützt: Das steht außerhalb von „{claim}“, und größer als {max} wird ein Grundstück nicht. Für mehr Fläche bauen Sie hier eine {anchor} – dann entsteht direkt daneben ein weiteres Grundstück.
 
@@ -432,7 +438,7 @@ Sie und {player} sind jetzt Freunde: Jeder darf auf allen Grundstücken des ande
 „{claim}“ umfasst jetzt auch den Teil von {player}: {w} x {d} m.
 
 [add.notify]
-{by} hat Sie auf „{claim}“ als {role} eingetragen.
+{by} hat Sie auf „{claim}“ als {role} eingetragen. Das gilt nur für dieses Grundstück.
 
 [release.edge]
 Was Sie am Rand eines Grundstücks von {player} gebaut haben, gehört nicht mehr dazu – Sie dürfen es abbauen und mitnehmen.
@@ -540,7 +546,7 @@ Grundstücke dem Server übergeben dürfen nur Admins.
 Dem Server übergeben können Sie nur ein eigenes Grundstück – {owner} kann es Ihnen vorher mit /claim owner übergeben.
 
 [owner.server_rights]
-Dafür brauchen Sie selbst die Rechte auf den Grundstücken des Servers: Ihre SteamID in AdminSteamIds und über eine IP-Verbindung eine PIN (/claim pin <Code>).
+Dafür brauchen Sie selbst die Rechte auf den Grundstücken des Servers: Ihre SteamID in AdminSteamIds und über eine IP-Verbindung eine PIN, die Sie vorher gesetzt haben (/claim pin <Code>).
 
 [owner.server_already]
 „{claim}“ gehört bereits dem Server.
@@ -639,6 +645,9 @@ Ihre PIN wurde entfernt.
 
 [pin.length]
 Eine PIN hat 1 bis {max} Zeichen.
+
+[pin.admin_first]
+Ihre SteamID steht bereits in AdminSteamIds. Über eine IP-Verbindung muss die PIN zuerst da sein – sonst könnte sich jeder als Sie ausgeben, eine setzen und wäre Admin. Also: ID austragen, Server neu starten, PIN setzen, dann die ID wieder eintragen und noch einmal neu starten.
 
 [pin.set]
 PIN hinterlegt. Melden Sie sich einmal von einer neuen Adresse an, genügt /claim pin <Ihre PIN>, und Ihre Grundstücke gehören wieder Ihnen.

@@ -61,13 +61,13 @@ namespace Verboten.Core
             return null;
         }
 
-        public Claim FirstBlockingNear(float x, float z, float buffer, ulong steamId, Permission permission)
+        public Claim FirstBlockingNear(float x, float z, float buffer, ulong steamId, Permission permission, Func<Claim, bool> except = null)
         {
             if (_active.Length == 0) return null;
             if (buffer <= 0f)
             {
                 var c = At(x, z);
-                return c != null && (c.PermissionsOf(steamId) & permission) != permission ? c : null;
+                return c != null && (c.PermissionsOf(steamId) & permission) != permission && (except == null || !except(c)) ? c : null;
             }
             int x0 = Cell(x - buffer), x1 = Cell(x + buffer);
             int z0 = Cell(z - buffer), z1 = Cell(z + buffer);
@@ -78,7 +78,7 @@ namespace Verboten.Core
                     for (int i = 0; i < bucket.Length; i++)
                     {
                         var c = bucket[i];
-                        if (c.Near(x, z, buffer) && (c.PermissionsOf(steamId) & permission) != permission)
+                        if (c.Near(x, z, buffer) && (c.PermissionsOf(steamId) & permission) != permission && (except == null || !except(c)))
                             return c;
                     }
                 }

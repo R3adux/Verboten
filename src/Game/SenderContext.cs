@@ -46,6 +46,7 @@ namespace Verboten.Game
             && Hooks.IsInstalled(TargetConnected)
             && Hooks.IsInstalled(TargetVerify);
 
+        private const float SignOffDelay = 2f;
         private const string TargetReceive = "NetworkManager.ReceiveEvents";
         private const string TargetConnected = "NetworkManager.PlayerConnected";
         private const string TargetVerify = "NetworkServer.VerifyConnection";
@@ -66,9 +67,9 @@ namespace Verboten.Game
             Hooks.Add(Hooks.Kind.Protection, "Track closed connections", "NetworkManager.PlayerDisconnected",
                 () => AccessTools.Method(typeof(NetworkManager), "PlayerDisconnected", new[] { typeof(long) }),
                 t, prefix: nameof(ConnectionGonePrefix));
-            Hooks.Add(Hooks.Kind.Protection, "Track removed players", "NetworkServer.ClientDisconnected",
+            Hooks.Add(Hooks.Kind.Protection, "Track removed players and tell the others", "NetworkServer.ClientDisconnected",
                 () => AccessTools.Method(typeof(NetworkServer), "ClientDisconnected", new[] { typeof(long) }),
-                t, prefix: nameof(ConnectionGonePrefix));
+                t, prefix: nameof(ClientGonePrefix));
             Hooks.Add(Hooks.Kind.Protection, "Check SteamID and connection when a player joins", TargetVerify,
                 () => AccessTools.Method(typeof(NetworkServer), "VerifyConnection", new[] { typeof(long), typeof(NetworkMessages.VerifyPlayer) }),
                 t, prefix: nameof(VerifyConnectionPrefix));
@@ -90,6 +91,10 @@ namespace Verboten.Game
 
         public static bool IsVerifiedConnection(long connection, ulong steamId) =>
             Ready && Identities.TryGetValue(connection, out var id) && id.Verified && id.SteamId == steamId;
+
+        public static bool IsProven(long connection, ulong steamId) =>
+            Ready && Identities.TryGetValue(connection, out var id) && id.SteamId == steamId &&
+            (id.Verified || (Pins.HasPin(steamId) && !Pins.IsLockedConnection(connection)));
 
         public static bool IsVerifiedPlayer(ulong steamId)
         {
@@ -210,6 +215,26 @@ namespace Verboten.Game
             Observed.Remove(__0);
             Identities.Remove(__0);
             Pins.Forget(__0);
+        }
+
+        private static void ClientGonePrefix(long __0)
+        {
+            ConnectionGonePrefix(__0);
+            var client = Client.Find(__0);
+            if (client == null || client.IsHost || __0 == 0 || client.handshake == HandshakeType.Disconnecting) return;
+            Later(SignOffDelay, () => SignOff(client));
+        }
+
+        private static void SignOff(Client client)
+        {
+            if (!NetworkManager.IsServer || Client.Find(client.ClientId) != null) return;
+            NetworkServer.SendToClients(new NetworkMessages.Handshake
+            {
+                ConnectionId = client.connectionId,
+                ClientId = client.ClientId,
+                Username = client.name,
+                HandshakeState = HandshakeType.Disconnecting,
+            });
         }
 
         private static void DrainPrefix(out Origin __state)

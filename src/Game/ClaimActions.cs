@@ -88,10 +88,12 @@ namespace Verboten.Game
             float minX = c.AnchorX, maxX = c.AnchorX, minZ = c.AnchorZ, maxZ = c.AnchorZ;
             var blocked = new List<(float X, float Z)>();
             var blockers = new List<(Vector3 Position, ulong Owner)>();
+            var own = new List<Vector3>();
             foreach (var s in World.StructuresIn(c.AnchorX - look, c.AnchorX + look, c.AnchorZ - look, c.AnchorZ + look))
             {
                 var p = s.Position;
                 bool ours = IsOurs(c, s.Owner);
+                if (s.Owner == c.OwnerId && index.At(p.x, p.z) == null) own.Add(p);
                 if (ours && (!ownOnly || s.Owner == c.OwnerId))
                 {
                     if (Math.Abs(p.x - c.AnchorX) > reach || Math.Abs(p.z - c.AnchorZ) > reach) continue;
@@ -118,9 +120,23 @@ namespace Verboten.Game
                 string name = World.NameOf(b.Owner);
                 if (!names.Contains(name) && names.Count < 3) names.Add(name);
             }
-            if (names.Count > 0)
-                note = L.T("fit.note", ("players", string.Join(", ", names)));
+            note = names.Count > 0 ? L.T("fit.note", ("players", string.Join(", ", names))) : Uncovered(c, own);
             return changed;
+        }
+
+        private static string Uncovered(Claim c, List<Vector3> own)
+        {
+            int outside = 0;
+            bool another = false, mayFound = Plugin.Store.Index.OwnedBy(c.OwnerId).Count + 1 < MaxClaims;
+            foreach (var p in own)
+            {
+                if (c.Contains(p.x, p.z)) continue;
+                outside++;
+                another = another || (mayFound && QuickProblem(c.OwnerId, p) == null);
+            }
+            if (outside == 0) return null;
+            string text = L.T("fit.outside", ("count", outside));
+            return another ? text + " " + L.T("fit.another", ("anchor", L.Anchor)) : text;
         }
 
         public static List<Claim> RefitBetween(ulong a, ulong b)
@@ -150,6 +166,47 @@ namespace Verboten.Game
             if (!FitToBase(probe, out _, ownOnly)) return false;
             SetBounds(claimId, probe);
             return true;
+        }
+
+        public static void RegrowAll()
+        {
+            var before = new List<Claim>(Plugin.Store.Index.Active);
+            if (before.Count == 0) return;
+            var all = World.StructuresIn(float.MinValue, float.MaxValue, float.MinValue, float.MaxValue);
+            foreach (bool ownOnly in new[] { true, false })
+                foreach (var c in before) Regrow(c.Id, all, ownOnly);
+            foreach (var c in before)
+            {
+                var now = Plugin.Store.Index.FindById(c.Id);
+                if (now != null && (now.Width - c.Width > 0.1f || now.Depth - c.Depth > 0.1f))
+                    Plugin.Log.LogInfo($"{now.DisplayName} covers more of its base now: {now.Width:0} x {now.Depth:0} m (was {c.Width:0} x {c.Depth:0} m).");
+            }
+        }
+
+        private static void Regrow(string claimId, List<(Vector3 Position, ulong Owner)> all, bool ownOnly)
+        {
+            var index = Plugin.Store.Index;
+            var live = index.FindById(claimId);
+            if (live == null || !live.IsActive) return;
+            float reach = ClaimGeometry.MaxReach, look = reach + ClaimGeometry.Zone;
+            var standing = new List<(float X, float Z)>();
+            var blocked = new List<(float X, float Z)>();
+            foreach (var s in all)
+            {
+                var p = s.Position;
+                float far = Math.Max(Math.Abs(p.x - live.AnchorX), Math.Abs(p.z - live.AnchorZ));
+                if (far > look) continue;
+                if (!IsOurs(live, s.Owner))
+                {
+                    if (World.IsActivePlayer(s.Owner)) blocked.Add((p.x, p.z));
+                    continue;
+                }
+                if (far > reach || (ownOnly && s.Owner != live.OwnerId)) continue;
+                var home = index.At(p.x, p.z);
+                if (home == null || home.Id == live.Id) standing.Add((p.x, p.z));
+            }
+            var probe = live.Clone();
+            if (ClaimGeometry.GrowToEach(probe, standing, index.Active, World.LandingZones(), blocked)) SetBounds(claimId, probe);
         }
 
         private const float HintEvery = 300f;

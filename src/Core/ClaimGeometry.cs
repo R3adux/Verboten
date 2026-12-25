@@ -9,6 +9,7 @@ namespace Verboten.Core
         public float Z;
         public float SpawnRadius;
         public float ProtectedRadius => SpawnRadius + ClaimGeometry.LandingMargin;
+        public float ClaimRadius => SpawnRadius + ClaimGeometry.LandingClaimMargin;
     }
 
     public static class ClaimGeometry
@@ -20,6 +21,7 @@ namespace Verboten.Core
         public const float Gap = 10f;
         public const float Zone = 10f;
         public const float LandingMargin = 20f;
+        public const float LandingClaimMargin = 10f;
         public const float BaseMargin = 5f;
 
         private static readonly Claim[] NoClaims = new Claim[0];
@@ -41,8 +43,8 @@ namespace Verboten.Core
             foreach (var z in zones)
             {
                 float d = claim.DistanceTo(z.X, z.Z);
-                if (d >= z.ProtectedRadius) continue;
-                float need = z.ProtectedRadius - d;
+                if (d >= z.ClaimRadius) continue;
+                float need = z.ClaimRadius - d;
                 Away(claim.AnchorX - z.X, claim.AnchorZ - z.Z, need, out float mx, out float mz);
                 return new Problem
                 {
@@ -167,6 +169,25 @@ namespace Verboten.Core
                 }
             }
             return changed;
+        }
+
+        public static bool GrowToEach(Claim claim, IEnumerable<(float X, float Z)> standing,
+            IReadOnlyList<Claim> activeOthers, IReadOnlyList<LandingZone> zones, IReadOnlyList<(float X, float Z)> blocked)
+        {
+            var nearestFirst = new List<(float X, float Z, float Distance)>();
+            foreach (var (x, z) in standing) nearestFirst.Add((x, z, claim.DistanceTo(x, z)));
+            nearestFirst.Sort((a, b) => a.Distance.CompareTo(b.Distance));
+            bool grew = false;
+            foreach (var (x, z, _) in nearestFirst)
+            {
+                if (!claim.Contains(x, z) && !CouldReach(claim, x, z)) continue;
+                var probe = claim.Clone();
+                if (!GrowToCover(probe, x, x, z, z, activeOthers, zones, blocked) || !probe.Contains(x, z)) continue;
+                claim.MinX = probe.MinX; claim.MaxX = probe.MaxX;
+                claim.MinZ = probe.MinZ; claim.MaxZ = probe.MaxZ;
+                grew = true;
+            }
+            return grew;
         }
 
         private static float ToTouching(Claim claim, int edge, float current, IReadOnlyList<Claim> others)

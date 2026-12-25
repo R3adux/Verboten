@@ -165,7 +165,7 @@ namespace Verboten.Game
                 if (sender != null)
                 {
                     info.CorrectCreator(__instance, actor);
-                    if (sender.Verified && Identity.IsAdminId(actor)) return true;
+                    if (Identity.IsProvenAdmin(actor)) return true;
                 }
 
                 if (info.Rule.Cheat == MessageRules.Cheat.Never)
@@ -441,7 +441,7 @@ namespace Verboten.Game
             Plugin.Log.LogWarning(text);
             Identity.PrintLocal(text);
             foreach (var other in NetworkBase.Clients)
-                if (other != null && !other.IsHost && SenderContext.IsVerifiedConnection(other.connectionId, other.ClientId) && Identity.IsAdminId(other.ClientId))
+                if (other != null && !other.IsHost && Identity.IsProvenAdmin(other.ClientId))
                     RemoteChat.SendPrivate(other, text);
             if (client == null) return;
             SenderContext.RemoveFromServer(client, L.T("cheat.kicked"));

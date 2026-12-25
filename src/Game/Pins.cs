@@ -38,15 +38,18 @@ namespace Verboten.Game
             }
             catch (Exception ex)
             {
+                if (HasPin(player.SteamId)) Locked[player.Connection] = null;
                 Plugin.Log.LogWarning($"PIN check failed for {player.Name}: {ex.Message}");
             }
         }
+
+        public static bool IsLockedConnection(long connection) => Locked.ContainsKey(connection);
 
         public static bool IsLocked(ulong steamId)
         {
             if (Locked.Count == 0 || !Identity.IsValidSteamId(steamId)) return false;
             var client = Notify.ClientOf(steamId);
-            return client != null && Locked.ContainsKey(client.connectionId);
+            return client != null && IsLockedConnection(client.connectionId);
         }
 
         public static bool HasPin(ulong steamId) => Plugin.Players.Get(steamId)?.PinHash != null;
@@ -104,7 +107,8 @@ namespace Verboten.Game
 
             if (IsLocked(a.SteamId)) { Unlock(a, record, pin); return; }
 
-            record.PinHash = Core.Pin.Hash(a.SteamId, pin);
+            if (record.PinHash == null && !admin && Identity.IsAdminId(a.SteamId)) { a.Reply(L.T("pin.admin_first")); return; }
+            record.SetPin(pin);
             if (a.Connection != 0)
             {
                 string address = AddressOf(a.Connection);

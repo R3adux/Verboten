@@ -14,7 +14,7 @@ Strangers can stare at your base all day. Touching it is verboten. And no, a hac
 
 2. Friends can do everything you can, on your bases and theirs. Only adding or removing people stays with the owner. If one of you ends the friendship, it ends for both.
 3. Guests can come in and open doors. That's it.
-4. Strangers get a warning at the border. Walk in anyway and they've got 5 seconds before the server throws them out. Third time, they get a 30 minute timeout.
+4. Strangers get a warning at the border. Walk in anyway and they've got 15 seconds before the server throws them out. Third time, they get a 30 minute timeout.
 
    ![A stranger thrown out](docs/workshop/rauswurf.gif)
 
@@ -56,11 +56,11 @@ Settings in `BepInEx/config/verboten.stationeers.cfg`:
 | Language | English | English or Deutsch |
 | ClaimsPerPlayer | 3 | claims per player |
 | ClaimExpiryDays | 7 | server days until an unattended base turns derelict |
-| KickAfterSeconds | 5 | how long strangers may stay inside, 2 to 60 |
+| KickAfterSeconds | 15 | how long strangers may stay inside, 2 to 60 |
 | BuildingInLandingZone | true | false: only admins build at the landing zone |
-| AdminSteamIds | empty | more admins, the host always is one |
+| AdminSteamIds | empty | more admins, the host always is one. Over IP they need a PIN first |
 
-Admins can rename, delete, hand over and list all bases and reset PINs. `/claim owner server` gives a base to the server. Anyone can visit it and open doors, only admins can change it, and it never turns derelict.
+Admins can rename, delete, hand over and list all bases and reset PINs. On dedicated servers everyone joins over IP, so do it in this order: join, set a PIN with `/claim pin`, then put your SteamID into AdminSteamIds and restart. Pick a long one, it's all that keeps others from being you. `/claim owner server` gives a base to the server. Anyone can visit it and open doors, only admins can change it, and it never turns derelict.
 
 ![Gut zu wissen · good to know](docs/workshop/gut-zu-wissen.png)
 
