@@ -54,10 +54,21 @@ namespace Verboten.Game
             return away.HasValue && away.Value <= Math.Max(1, Plugin.Settings.ClaimExpiryDays.Value) * 1440L;
         }
 
+        private static Structure[] _snapshot;
+
+        private static Structure[] AllStructures() => _snapshot ?? UnityEngine.Object.FindObjectsOfType<Structure>();
+
+        public static void WithSnapshot(Action action)
+        {
+            _snapshot = AllStructures();
+            try { action(); }
+            finally { _snapshot = null; }
+        }
+
         public static List<Structure> ForeignActiveStructures(float minX, float maxX, float minZ, float maxZ, Func<ulong, bool> isOurs)
         {
             var result = new List<Structure>();
-            foreach (var s in UnityEngine.Object.FindObjectsOfType<Structure>())
+            foreach (var s in AllStructures())
             {
                 ulong owner = s.OwnerClientId;
                 if (!Identity.IsValidSteamId(owner) || isOurs(owner)) continue;
@@ -73,7 +84,7 @@ namespace Verboten.Game
         public static List<(Vector3 Position, ulong Owner)> StructuresIn(float minX, float maxX, float minZ, float maxZ)
         {
             var result = new List<(Vector3, ulong)>();
-            foreach (var s in UnityEngine.Object.FindObjectsOfType<Structure>())
+            foreach (var s in AllStructures())
             {
                 ulong owner = s.OwnerClientId;
                 if (!IsBuilder(owner)) continue;

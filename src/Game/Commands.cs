@@ -49,21 +49,24 @@ namespace Verboten.Game
                     actor.Reply(L.T("cmd.locked"));
                     return;
                 }
+                if (verb.StartsWith("help"))
+                {
+                    Help(actor, admin, int.TryParse(verb.Length > 4 ? verb.Substring(4) : rest, out int page) ? page : 1);
+                    return;
+                }
                 switch (verb)
                 {
-                    case "help": Help(actor, admin, args.Length > 1 && int.TryParse(args[1], out int page) ? page : 1); break;
-                    case "help2": Help(actor, admin, 2); break;
-                    case "pin": Pins.Command(actor, rest, admin, text => ResolvePlayer(null, text, out ulong id, out _, actor.Reply) ? id : 0); break;
+                    case "pin": Pins.Command(actor, rest, admin, text => ResolvePlayer(actor, null, null, text, out ulong id, out _) ? id : 0); break;
                     case "info": Info(actor, rest, admin); break;
                     case "check": Check(actor); break;
                     case "show": ShowBorders(actor); break;
                     case "find": Find(actor); break;
                     case "take": Take(actor); break;
-                    case "add": Add(actor, args); break;
+                    case AddVerb: Add(actor, args); break;
                     case "yes": Yes(actor); break;
-                    case "remove": Remove(actor, rest); break;
+                    case RemoveVerb: Remove(actor, rest); break;
                     case "name": Rename(actor, rest); break;
-                    case "owner": Transfer(actor, rest, admin); break;
+                    case OwnerVerb: Transfer(actor, rest, admin); break;
                     case "delete": Delete(actor, rest, admin); break;
                     case "list" when admin: List(actor); break;
                     case "status" when admin: foreach (var line in Hooks.Report()) actor.Reply(line); break;
@@ -175,19 +178,19 @@ namespace Verboten.Game
 
         private static void Add(Actor a, string[] args)
         {
-            if (args.Length < 2) { a.Reply(L.T("add.usage")); return; }
+            if (!Identity.IsValidSteamId(a.SteamId)) { a.Reply(L.T("need_character")); return; }
             var role = Role.Friend;
             int end = args.Length;
-            if (args.Length >= 3 && Roles.TryParse(args[args.Length - 1], out var parsed)) { role = parsed; end--; }
+            if (args.Length >= 2 && Roles.TryParse(args[args.Length - 1], out var parsed)) { role = parsed; end--; }
+            if (end < 2) { ShowPlayers(a, AddVerb); return; }
             string playerText = string.Join(" ", args, 1, end - 1);
-            if (!Identity.IsValidSteamId(a.SteamId)) { a.Reply(L.T("need_character")); return; }
             if (role == Role.Guest) AddGuest(a, playerText);
             else OfferFriendship(a, playerText);
         }
 
         private static void OfferFriendship(Actor a, string playerText)
         {
-            if (!ResolvePlayer(null, playerText, out ulong id, out string name, a.Reply)) return;
+            if (!ResolvePlayer(a, AddVerb, null, playerText, out ulong id, out string name)) return;
             if (id == a.SteamId) { a.Reply(L.T("add.self")); return; }
             if (Plugin.Store.Friends.Are(a.SteamId, id)) { a.Reply(L.T("add.already", ("player", name))); return; }
             var invite = new Invitations.Invite { Player = id, Name = name, From = a.SteamId, Role = Role.Friend };
@@ -203,7 +206,7 @@ namespace Verboten.Game
             if (claim == null) { a.Reply(L.T("manage.need_inside")); return; }
             if (claim.IsServerOwned) { a.Reply(L.T("add.server_guest", ("claim", claim.DisplayName))); return; }
             if (claim.OwnerId != a.SteamId) { a.Reply(L.T("manage.only_owner", ("owner", claim.OwnerName))); return; }
-            if (!ResolvePlayer(claim, playerText, out ulong id, out string name, a.Reply)) return;
+            if (!ResolvePlayer(a, AddVerb, claim, playerText, out ulong id, out string name)) return;
             if (id == a.SteamId) { a.Reply(L.T("add.is_owner", ("player", name))); return; }
             bool wasFriend = Plugin.Store.Friends.Are(a.SteamId, id);
             string done = L.T("add.done", ("player", name), ("role", L.Role(Role.Guest)), ("claim", claim.DisplayName));
@@ -286,14 +289,67 @@ namespace Verboten.Game
             if (oldOwner != invite.From) Notify.Tell(oldOwner, done);
         }
 
-        public static void Reset() => Invites.Clear();
+        public static void Reset()
+        {
+            Invites.Clear();
+            Lists.Clear();
+        }
+
+        private const string AddVerb = "add", RemoveVerb = "remove", OwnerVerb = "owner";
+        private const int PlayersPerLine = 5;
+        private static readonly NumberedLists Lists = new NumberedLists();
+
+        private static void ShowPlayers(Actor a, string verb)
+        {
+            var players = verb == RemoveVerb ? RelatedPlayers(a.SteamId) : OthersOnline(a.SteamId);
+            var ids = new List<ulong>();
+            var line = new List<string>();
+            foreach (var (id, name) in players)
+            {
+                ids.Add(id);
+                line.Add($"[{ids.Count}] {name}");
+                if (line.Count < PlayersPerLine && ids.Count < players.Count) continue;
+                a.Reply(string.Join("   ", line));
+                line.Clear();
+            }
+            Lists.Show(a.SteamId, verb, ids, Time.unscaledTime);
+            if (ids.Count == 0) a.Reply(L.T(verb == RemoveVerb ? "remove.nobody" : "list.nobody_online"));
+            else a.Reply(L.T(verb == RemoveVerb ? "remove.usage" : verb == OwnerVerb ? "owner.usage" : "add.usage"));
+        }
+
+        private static List<(ulong Id, string Name)> OthersOnline(ulong me)
+        {
+            var players = new List<(ulong, string)>();
+            foreach (var (id, name) in Upkeep.OnlinePlayers())
+            {
+                if (id == me || !Identity.IsValidSteamId(id)) continue;
+                var human = SenderContext.CharacterOf(id);
+                players.Add((id, human != null ? Identity.NameOf(human) : Claim.CleanName(name) ?? World.NameOf(id)));
+            }
+            return players;
+        }
+
+        private static List<(ulong Id, string Name)> RelatedPlayers(ulong me)
+        {
+            var players = new List<(ulong Id, string Name)>();
+            void Add(ulong id, string name, Role role)
+            {
+                if (Identity.IsValidSteamId(id) && !players.Exists(p => p.Id == id)) players.Add((id, $"{name} ({L.RoleShort(null, role)})"));
+            }
+            foreach (var f in Plugin.Store.Friends.Of(me)) Add(f, World.NameOf(f), Role.Friend);
+            foreach (var c in Plugin.Store.Index.Claims)
+                if (c.OwnerId == me) foreach (var m in c.Members) Add(m.SteamId, m.Name, Role.Guest);
+            foreach (var c in Plugin.Store.Index.Claims)
+                if (c.OwnerId != me && c.FindMember(me) != null) Add(c.OwnerId, c.OwnerName, Role.Owner);
+            return players;
+        }
 
         private static void Remove(Actor a, string playerText)
         {
-            if (playerText.Length == 0) { a.Reply(L.T("remove.usage")); return; }
             if (!Identity.IsValidSteamId(a.SteamId)) { a.Reply(L.T("need_character")); return; }
+            if (playerText.Length == 0) { ShowPlayers(a, RemoveVerb); return; }
             if (IsSelf(a, playerText)) { a.Reply(L.T("remove.self")); return; }
-            if (!ResolvePlayer(null, playerText, out ulong id, out string name, a.Reply, RelatedNames(a.SteamId))) return;
+            if (!ResolvePlayer(a, RemoveVerb, null, playerText, out ulong id, out string name, RelatedNames(a.SteamId))) return;
             if (!Related(a.SteamId, id)) { a.Reply(L.T("remove.not_member", ("player", name))); return; }
             bool friends = Part(a.SteamId, a.Name, id, name);
             a.Reply(L.T("remove.done", ("player", name)) + (friends ? " " + L.T("release.edge", ("player", name)) : ""));
@@ -364,12 +420,12 @@ namespace Verboten.Game
 
         private static void Transfer(Actor a, string playerText, bool admin)
         {
-            if (playerText.Length == 0) { a.Reply(L.T("owner.usage")); return; }
+            if (playerText.Length == 0) { ShowPlayers(a, OwnerVerb); return; }
             if (string.Equals(playerText.Trim(), ServerWord, StringComparison.OrdinalIgnoreCase)) { ToCommunity(a, admin); return; }
             var claim = Here(a) ?? OnlyOwned(a);
             if (claim == null) { a.Reply(L.T("owner.need_inside")); return; }
             if (!MayManage(a, claim, admin)) { a.Reply(OnlyOwner(a, claim, "owner.only_owner")); return; }
-            if (!ResolvePlayer(claim, playerText, out ulong id, out string name, a.Reply)) return;
+            if (!ResolvePlayer(a, OwnerVerb, claim, playerText, out ulong id, out string name)) return;
             if (id == claim.OwnerId) { a.Reply(L.T("owner.already", ("player", name))); return; }
             if (!ClaimActions.CanFound(id)) { a.Reply(L.T("owner.limit", ("player", name), ("max", ClaimActions.MaxClaims))); return; }
             var invite = new Invitations.Invite { Player = id, Name = name, ClaimId = claim.Id, From = a.SteamId, Role = Role.Owner, OwnerThen = claim.OwnerId };
@@ -519,12 +575,12 @@ namespace Verboten.Game
             return null;
         }
 
-        private static bool ResolvePlayer(Claim claim, string text, out ulong id, out string name, Action<string> reply,
+        private static bool ResolvePlayer(Actor a, string verb, Claim claim, string text, out ulong id, out string name,
             IEnumerable<(ulong Id, string Name)> extra = null)
         {
             id = 0;
             name = text;
-            if (string.IsNullOrWhiteSpace(text)) { reply(L.T("resolve.empty")); return false; }
+            if (string.IsNullOrWhiteSpace(text)) { a.Reply(L.T("resolve.empty")); return false; }
             text = Claim.CleanName(text) ?? text;
 
             var matches = new Dictionary<ulong, string>();
@@ -555,15 +611,21 @@ namespace Verboten.Game
             }
             if (matches.Count > 1)
             {
-                reply(L.T("resolve.several", ("text", text)));
+                a.Reply(L.T("resolve.several", ("text", text)));
                 return false;
+            }
+            if (verb != null && NumberedLists.IsNumber(text))
+            {
+                if (!Lists.TryPick(a.SteamId, verb, text, Time.unscaledTime, out id)) { ShowPlayers(a, verb); return false; }
+                name = claim?.FindMember(id)?.Name ?? World.NameOf(id);
+                return true;
             }
             if (ulong.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out id) && Identity.IsValidSteamId(id))
             {
                 name = claim?.FindMember(id)?.Name ?? World.NameOf(id);
                 return true;
             }
-            reply(L.T("resolve.none", ("text", text)));
+            a.Reply(L.T("resolve.none", ("text", text)));
             return false;
         }
     }

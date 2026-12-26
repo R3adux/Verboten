@@ -18,6 +18,9 @@ namespace Verboten.Game
         private const float BlockFor = 1800f;
         private const float OfflineCheckEvery = 5f;
         private const int MaxMoves = 3;
+        private const float ReadAtLeast = 2f, ReadAtMost = 30f, StepWhileMoving = 0.25f, ParkedAfter = 2f;
+        private const float JustKicked = 600f, Leaving = 5f;
+        private const float FeetReach = 0.7f, FeetWidth = 0.95f;
 
         private sealed class Inside
         {
@@ -25,16 +28,27 @@ namespace Verboten.Game
             public float Wait;
             public float Deadline;
             public float LeftAt;
+            public int NextLine;
+
+            public void Start(float now)
+            {
+                Deadline = now + Wait;
+                NextLine = Countdown.FirstLine(Mathf.RoundToInt(Wait));
+            }
         }
 
         private const float CountdownMemory = 10f;
 
         private static readonly Dictionary<ulong, Inside> Countdowns = new Dictionary<ulong, Inside>();
+        private static readonly Dictionary<ulong, float> Reading = new Dictionary<ulong, float>();
+        private static readonly Dictionary<ulong, (string ClaimId, float At)> LastKick = new Dictionary<ulong, (string, float)>();
         private static readonly Dictionary<ulong, Vector3> LastPosition = new Dictionary<ulong, Vector3>();
+        private static readonly Dictionary<ulong, float> LastMove = new Dictionary<ulong, float>();
         private static readonly Dictionary<(ulong, string), float> LastApproach = new Dictionary<(ulong, string), float>();
         private static HashSet<(ulong, string)> _inZone = new HashSet<(ulong, string)>();
         private static readonly Dictionary<ulong, List<float>> Kicks = new Dictionary<ulong, List<float>>();
         private static readonly Dictionary<ulong, float> BlockedUntil = new Dictionary<ulong, float>();
+        private static readonly Collider[] Touching = new Collider[64];
         private static float _next, _nextOffline;
         private static Dictionary<long, int> _moves = new Dictionary<long, int>();
 
@@ -54,7 +68,8 @@ namespace Verboten.Game
             float now = Time.unscaledTime;
             if (World.IsJoinPause)
             {
-                foreach (var c in Countdowns.Values) c.Deadline = now + c.Wait;
+                foreach (var c in Countdowns.Values) c.Start(now);
+                foreach (var id in new List<ulong>(Reading.Keys)) Reading[id] = now;
                 return;
             }
             if (now < _next) return;
@@ -71,11 +86,13 @@ namespace Verboten.Game
                 if (!Identity.IsValidSteamId(id) || !Online.Contains(id)) continue;
                 if (Identity.IsProvenAdmin(id)) continue;
                 if (Pins.IsLocked(id)) continue;
+                if (LastKick.TryGetValue(id, out var kick) && now - kick.At < Leaving) continue;
 
                 var p = human.Position;
-                LastPosition.TryGetValue(id, out var before);
-                bool hadBefore = LastPosition.ContainsKey(id);
+                bool hadBefore = LastPosition.TryGetValue(id, out var before);
                 LastPosition[id] = p;
+                bool moving = hadBefore && new Vector2(p.x - before.x, p.z - before.z).magnitude > StepWhileMoving;
+                if (moving) LastMove[id] = now;
 
                 var claim = index.At(p.x, p.z);
                 if (claim != null && (claim.PermissionsOf(id) & Permission.Entry) == 0)
@@ -86,13 +103,13 @@ namespace Verboten.Game
                         continue;
                     }
                     stillInside.Add(id);
-                    HandleInside(human, id, claim, hadBefore && claim.Contains(before.x, before.z), now);
+                    HandleInside(human, id, claim, hadBefore && claim.Contains(before.x, before.z), moving, now);
                     continue;
                 }
                 if (claim != null) continue;
                 var near = index.FirstBlockingNear(p.x, p.z, ClaimGeometry.Zone, id, Permission.Entry, c => Commands.IsInvited(id, c));
                 if (near == null) continue;
-                Approach(id, near, now);
+                Approach(human, id, near, now);
                 if (inZone.Add((id, near.Id)) && !_inZone.Contains((id, near.Id)) && !BorderDisplay.IsShowing(id))
                     BorderDisplay.ShowClaim(id, near, BorderDisplay.Duration);
             }
@@ -112,25 +129,75 @@ namespace Verboten.Game
             }
         }
 
-        private static void Approach(ulong id, Claim claim, float now)
+        private static void Approach(Human human, ulong id, Claim claim, float now)
         {
+            if (!Upkeep.IsGreeted(id)) return;
             var key = (id, claim.Id);
+            if (ShowBorder(human, id, claim, true, now)) { LastApproach[key] = now; return; }
             if (LastApproach.TryGetValue(key, out float last) && now - last < ApproachRepeat) return;
             LastApproach[key] = now;
             Notify.Chat(id, L.T("trespass.approach", ("claim", claim.DisplayName), ("seconds", KickAfter)));
         }
 
-        private static void HandleInside(Human human, ulong id, Claim claim, bool claimCameToThem, float now)
+        private static bool ShowBorder(Human human, ulong id, Claim claim, bool outside, float now)
         {
+            if (!Upkeep.IsGreeted(id)) return false;
+            var player = Plugin.Players.GetOrAdd(id);
+            if (player.BorderShown || !MayStop(human, id, now)) return false;
+            player.BorderShown = true;
+            bool justKicked = outside && LastKick.TryGetValue(id, out var kick) && kick.ClaimId == claim.Id && now - kick.At < JustKicked;
+            LastKick.Remove(id);
+            Reading[id] = now;
+            Notify.Popup(id, Texts.Border(claim, justKicked));
+            if (!BorderDisplay.IsShowing(id)) BorderDisplay.ShowClaim(id, claim, BorderDisplay.Duration);
+            return true;
+        }
+
+        private static bool MayStop(Human human, ulong id, float now)
+        {
+            if (human.ParentSlot?.Parent != null) return !LastMove.TryGetValue(id, out float moved) || now - moved >= ParkedAfter;
+            return IsOnGround(human);
+        }
+
+        private static bool IsOnGround(Human human)
+        {
+            var body = human.MasterCollider;
+            if (body == null) return false;
+            var feet = body.transform.position + Vector3.up * body.radius;
+            int count = Physics.OverlapCapsuleNonAlloc(feet, feet + Vector3.down * FeetReach, body.radius * FeetWidth, Touching, human.AllButPlayerImmune, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+                if (Touching[i].GetComponentInParent<Human>() != human) return true;
+            return false;
+        }
+
+        private static bool IsReading(ulong id, bool moving, float now)
+        {
+            if (!Reading.TryGetValue(id, out float since)) return false;
+            float open = now - since;
+            if (open < ReadAtLeast || (open < ReadAtMost && !moving)) return true;
+            Reading.Remove(id);
+            return false;
+        }
+
+        private static void HandleInside(Human human, ulong id, Claim claim, bool claimCameToThem, bool moving, float now)
+        {
+            if (ShowBorder(human, id, claim, false, now)) Countdowns.Remove(id);
+            if (IsReading(id, moving, now)) return;
             if (!Countdowns.TryGetValue(id, out var c) || c.ClaimId != claim.Id)
             {
-                float wait = claimCameToThem ? Mathf.Max(Grace, KickAfter) : KickAfter;
-                Countdowns[id] = new Inside { ClaimId = claim.Id, Wait = wait, Deadline = now + wait };
-                Notify.Chat(id, L.T("trespass.inside", ("claim", claim.DisplayName), ("seconds", $"{wait:0}")));
+                Countdowns[id] = c = new Inside { ClaimId = claim.Id, Wait = claimCameToThem ? Mathf.Max(Grace, KickAfter) : KickAfter };
+                c.Start(now);
+                Notify.Chat(id, L.T("trespass.inside", ("claim", claim.DisplayName), ("seconds", $"{c.Wait:0}")));
                 Incidents.Add(claim, L.T("incident.entered", ("player", Identity.NameOf(human))));
                 return;
             }
-            if (now < c.Deadline) return;
+            if (now < c.Deadline)
+            {
+                int left = Mathf.CeilToInt(c.Deadline - now);
+                if (!Countdown.IsDue(left, ref c.NextLine)) return;
+                Notify.Chat(id, L.T("trespass.countdown", ("claim", claim.DisplayName), ("seconds", left)));
+                return;
+            }
             Countdowns.Remove(id);
             Kick(id, Identity.NameOf(human), claim, now);
         }
@@ -149,6 +216,9 @@ namespace Verboten.Game
                 BlockedUntil[id] = now + BlockFor;
                 times.Clear();
             }
+            Plugin.Players.GetOrAdd(id).BorderShown = false;
+            LastKick[id] = (claim.Id, now);
+            Reading.Remove(id);
 
             string message = block
                 ? L.T("trespass.blocked", ("claim", claim.DisplayName), ("minutes", $"{BlockFor / 60f:0}"))
@@ -201,7 +271,10 @@ namespace Verboten.Game
         public static void Reset()
         {
             Countdowns.Clear();
+            Reading.Clear();
+            LastKick.Clear();
             LastPosition.Clear();
+            LastMove.Clear();
             LastApproach.Clear();
             _inZone.Clear();
         }

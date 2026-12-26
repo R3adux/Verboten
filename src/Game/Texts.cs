@@ -26,9 +26,30 @@ namespace Verboten.Game
         }
 
         public static string Welcome(int abandoned) => Join(
+            $"<b><{Good}>" + L.T("welcome.title") + "</color></b>",
+            L.T("welcome.benefit", ("anchor", A)),
             $"<b><{Danger}>" + L.T("join.rules", ("seconds", Trespass.KickAfter)) + "</color></b>",
-            L.T("join.commands"),
+            L.T("welcome.commands"),
             abandoned > 0 ? L.T("join.abandoned", ("count", abandoned)) : null);
+
+        public static string Border(Claim c, bool justKicked) => Join(
+            justKicked ? L.T("border.kicked", ("claim", c.DisplayName)) : null,
+            $"<b><{Danger}>" + L.T("border.title", ("claim", c.DisplayName)) + "</color></b>",
+            L.T("border.rule", ("owner", c.OwnerName), ("seconds", Trespass.KickAfter)),
+            L.T("border.flares", ("m", $"{ClaimGeometry.Zone:0}")));
+
+        public static string FirstStart(List<Claim> claims, List<string> remarks)
+        {
+            bool any = claims.Count > 0;
+            var title = new List<string> { $"<b><{(any ? Good : Accent)}>" + L.T(any ? "first.title" : "first.title_none") + "</color></b>" };
+            foreach (var c in claims)
+                title.Add(L.T("first.claim", ("w", $"{c.Width:0}"), ("d", $"{c.Depth:0}"), ("anchor", A), ("x", $"{c.AnchorX:0}"), ("z", $"{c.AnchorZ:0}")));
+            var parts = new List<string> { string.Join("\n", title) };
+            if (any) parts.Add(L.T("first.meaning"));
+            parts.AddRange(remarks);
+            parts.Add((any ? L.T("first.show") + "\n" + L.T("created.add") + "\n" : "") + L.T("more"));
+            return Join(parts.ToArray());
+        }
 
         public static string Expiry => L.T("expiry", ("days", ExpiryDays));
 

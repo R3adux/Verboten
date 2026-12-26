@@ -378,10 +378,21 @@ namespace Verboten.Game
             LastKindNotice[kindKey] = now;
 
             Plugin.Log.LogInfo($"Blocked {action} from {(client != null ? Identity.NameOf(client) : name)} ({actor}) at {claim.DisplayName}.");
-            string text = L.Denied(what, claim);
+            string text = Refusal(actor, claim, what);
             if (client != null) RemoteChat.SendPrivate(client, text);
             else if (Notify.IsHost(actor)) Identity.PrintLocal(text);
             Incidents.Add(claim, L.T("incident." + what, ("player", name)));
+        }
+
+        private static string Refusal(ulong actor, Claim claim, string what)
+        {
+            var role = claim.RoleOf(actor);
+            if (Pins.IsLocked(actor) && role != Role.None && !(claim.IsServerOwned && role == Role.Guest))
+                return L.T("denied.pin", ("claim", claim.DisplayName));
+            var human = SenderContext.CharacterOf(actor);
+            if ((what == "build" || what == "drop" || what == "hazard") && human != null && !claim.Contains(human.Position.x, human.Position.z))
+                return L.T("denied.zone", ("claim", claim.DisplayName), ("m", $"{ClaimGeometry.Zone:0}"));
+            return L.Denied(what, claim);
         }
 
         private static readonly Dictionary<ulong, float> LastWarning = new Dictionary<ulong, float>();

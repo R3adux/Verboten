@@ -15,6 +15,7 @@ namespace Verboten.Core
         [XmlAttribute] public long LastSeenMinute;
         [XmlAttribute] public bool GuideShown;
         [XmlAttribute] public bool RulesShown;
+        [XmlAttribute] public bool BorderShown;
         [XmlAttribute] public string PinHash;
         [XmlElement("Address")] public List<string> AddressHashes = new List<string>();
         [XmlElement("Notice")] public List<string> Notices = new List<string>();
@@ -32,6 +33,7 @@ namespace Verboten.Core
             LastSeenMinute = LastSeenMinute,
             GuideShown = GuideShown,
             RulesShown = RulesShown,
+            BorderShown = BorderShown,
             PinHash = PinHash,
             AddressHashes = new List<string>(AddressHashes),
             Notices = new List<string>(Notices),

@@ -44,6 +44,8 @@ namespace Verboten.Game
             }
         }
 
+        public static bool IsGreeted(ulong id) => Greeted.Contains(id);
+
         public static void Reset()
         {
             _nextMinute = 0f;
@@ -100,7 +102,7 @@ namespace Verboten.Game
                 : L.T("welcome_back_failed", ("claim", c.DisplayName)));
         }
 
-        private static IEnumerable<(ulong, string)> OnlinePlayers()
+        public static IEnumerable<(ulong Id, string Name)> OnlinePlayers()
         {
             if (!GameManager.IsBatchMode && Human.LocalHuman != null)
                 yield return (Identity.SteamIdOf(Human.LocalHuman), Human.LocalHuman.DisplayName);
@@ -148,13 +150,13 @@ namespace Verboten.Game
                 }
                 else foreach (var line in Texts.JoinLines(Plugin.Store.Index.Abandoned.Count)) Notify.Chat(id, line);
             }
-            if (Pins.IsLocked(id))
-                Notify.Chat(id, L.T("join.pin_locked"));
-
             var record = Plugin.Players.GetOrAdd(id);
             foreach (var notice in record.Notices) Notify.Popup(id, notice);
             record.Notices.Clear();
+            if (Pins.IsLocked(id)) Notify.Popup(id, L.T("join.pin_locked"));
             Plugin.Players.Seen(id, name, World.Minute);
+            foreach (var c in Plugin.Store.Index.Claims)
+                if (c.OwnerId == id && c.OwnerName == id.ToString()) Plugin.Store.Update(c.Id, x => x.OwnerName = World.NameOf(id));
 
             string away = Incidents.SummaryFor(id, since);
             if (away != null) Notify.Chat(id, away);

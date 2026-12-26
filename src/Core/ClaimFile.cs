@@ -19,6 +19,7 @@ namespace Verboten.Core
 
         [XmlAttribute] public int Format = CurrentFormat;
         [XmlAttribute] public long ServerMinutes;
+        [XmlAttribute] public bool BuildersKnown;
         [XmlElement("Claim")] public List<Claim> Claims = new List<Claim>();
         [XmlElement("Friendship")] public List<Friendship> Friendships = new List<Friendship>();
         [XmlElement("Player")] public List<KnownPlayer> Players = new List<KnownPlayer>();

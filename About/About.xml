@@ -2,7 +2,7 @@
 <ModMetadata xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
     <Name>Verboten - Base Claims &amp; Anti-Griefing (server-only)</Name>
     <Author>Readux</Author>
-    <Version>1.0.2</Version>
+    <Version>1.0.3</Version>
     <Description><![CDATA[[h1]Build an autolathe. Your base is protected.[/h1]
 Base claims and anti-griefing for multiplayer. Only the host or dedicated server needs it, players join with a plain game.
 
@@ -14,11 +14,11 @@ Strangers can stare at your base all day. Touching it is verboten. And no, a hac
 [img]https://raw.githubusercontent.com/R3adux/Verboten/main/docs/workshop/fackeln.gif[/img]
 [*]Friends can do everything you can, on your bases and theirs. Only adding or removing people stays with the owner. If one of you ends the friendship, it ends for both.
 [*]Guests can come in and open doors. That's it.
-[*]Strangers get a warning at the border. Walk in anyway and they've got 15 seconds before the server throws them out. Third time, they get a 30 minute timeout.
+[*]Strangers get stopped at the border and told whose base it is. If they walk in anyway, they've got 15 seconds before the server throws them out. They can come right back and stand outside then. Third time, they get a 30 minute timeout.
 [img]https://raw.githubusercontent.com/R3adux/Verboten/main/docs/workshop/rauswurf.gif[/img]
 [*]Inside your claim strangers can't build, tear down, open crates, use machines, dig, touch your animals or shoot. Junk they throw over the fence lands back at their feet and you get told who tried what.
 [img]https://raw.githubusercontent.com/R3adux/Verboten/main/docs/workshop/granate.gif[/img]
-[*]Fire and gas are off limits too. Strangers and guests can't light flares, weld, arm grenades, use extinguishers, open tanks or fly gas jetpacks in your base. Anything else they bring gets switched off, except suit, helmet, lights, tablet and tools.
+[*]Fire and gas are off limits too. Strangers and guests can't light flares, weld, arm grenades, use extinguishers or open tanks in your base, and their jetpacks let no gas out. Anything else they bring gets switched off, except suit, helmet, lights, tablet and tools.
 [*]Explosions don't hurt your claim, no matter who blew what up. Only your own machines going boom inside your base can still wreck it.
 [*]Griefing from outside doesn't work either. Strangers can't hook a microwave pylon into your grid, land a rocket on your launch mount or drop a delivery into your base.
 [*]Strangers have to keep their claims 10 m away from yours, and nobody gets to claim the landing zone.
@@ -29,6 +29,7 @@ Strangers can stare at your base all day. Touching it is verboten. And no, a hac
 [code]/claim help                 your base, a map, the rules
 /claim check                can I build here?
 /claim show                 flares on the borders for 30 s
+/claim add                  who's online? the numbers work as names
 /claim add <player>         offer a friendship
 /claim add <player> guest   add a guest
 /claim yes                  accept
@@ -41,7 +42,7 @@ Strangers can stare at your base all day. Touching it is verboten. And no, a hac
 [olist]
 [*]Install BepInEx 5 and [url=https://github.com/StationeersLaunchPad/StationeersLaunchPad]StationeersLaunchPad[/url] on the machine that runs the world.
 [*]Subscribe, start the world, done.
-[*]Dedicated server: grab the [url=https://github.com/R3adux/Verboten/releases]latest release from GitHub[/url] and unpack it into the server's mods folder.
+[*]Dedicated server: grab the [url=https://github.com/R3adux/Verboten/releases]latest release from GitHub[/url] and unpack it into the server's mods folder. Stationeers Server UI (SSUI) works too.
 [/olist]
 Settings in BepInEx/config/verboten.stationeers.cfg:
 [table]
@@ -59,20 +60,23 @@ Admins can rename, delete, hand over and list all bases and reset PINs. On dedic
 [list]
 [*]Claims are always rectangles. A big or weirdly shaped base just gets a few, each with its own autolathe.
 [*]Friendships are always between two players, so a group of four needs six. Annoying, I know.
-[*]Works with old worlds too. Everyone rebuilds their autolathe in their base and the claim picks up everything they built there before.
+[*]Old worlds work too. Every base with an autolathe is protected from the first start, nobody has to rebuild anything. Only if several of you built the same base, become friends first and put the autolathe up again.
+[*]Nobody can claim a base you built, even if you don't have an autolathe yet. The 7 days count there too.
+[*]Storms aren't covered. The weather can't read signs.
+[*]You can remove the mod any time. Claims live in their own file, your save stays as it is.
 [/list]
 [hr][/hr]
 [img]https://raw.githubusercontent.com/R3adux/Verboten/main/docs/workshop/slogan.png[/img]
 Bugs go in the comments, ideally with BepInEx/LogOutput.log.
 [i]Deutsch: Mit Language = Deutsch in der Konfigurationsdatei sind alle Texte im Spiel auf Deutsch.[/i]
 ]]></Description>
-    <ChangeLog><![CDATA[Strangers now get 15 seconds instead of 5. If your server already has a config, change KickAfterSeconds yourself.
-Fixed: bases near the landing zone could stick out of their claim, so parts of them weren't protected. Claims can now go up to 10 m from the spawn area, and old ones grow by themselves when the server starts.
-If something still isn't covered, the window tells you when you build the autolathe.
-Fixed: with a friend invite still open you could get thrown out at the base of whoever invited you.
-Guests get told that it's only for that one base.
-Also fixed one of the game's own bugs: whoever got kicked or lost the connection stayed in everyone else's player list.
-Admins over IP work everywhere now, but they need a PIN first: /claim pin, then put the SteamID into AdminSteamIds, then restart.]]></ChangeLog>
+    <ChangeLog><![CDATA[Already got a world? Every autolathe standing there gets its claim on the first start, nobody has to rebuild anything. The owners get a window about it when they join. And nobody can claim someone else's base before they do, even without an autolathe.
+Worlds that already have claims stay exactly as they are.
+Strangers now get a window at the border instead of just a line in the chat, and they see the seconds counting down while they're inside. Whoever gets thrown out is told that it's no ban and they can come right back.
+New players read what an autolathe does for them before they read what's forbidden.
+/claim add without a name lists who's online with numbers, so /claim add 2 is enough. /claim remove and /claim owner do the same.
+Flying past a base with a gas jetpack doesn't count as playing with fire anymore.
+If your PIN is missing you get told so, and an autolathe you build in the meantime gets its claim as soon as you enter it.]]></ChangeLog>
     <WorkshopHandle>3860511422</WorkshopHandle>
     <Tags />
     <Dependencies />

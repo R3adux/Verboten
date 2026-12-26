@@ -54,10 +54,11 @@ namespace Verboten.Game
                 Flares.RemoveAll();
                 var claims = Plugin.Store.CopyForSave();
                 var friendships = Plugin.Store.FriendsForSave();
-                if (claims.Count == 0 && friendships.Count == 0 && !File.Exists(sidecar)) return;
+                if (claims.Count == 0 && FirstStart.NoClaimsFile) return;
                 WriteAtomic(sidecar, new ClaimFile
                 {
                     ServerMinutes = World.Minute,
+                    BuildersKnown = FirstStart.BuildersKnown,
                     Claims = claims,
                     Friendships = friendships,
                     Players = Plugin.Players.CopyForSave(),
@@ -162,7 +163,8 @@ namespace Verboten.Game
                 if (sidecar == null || !File.Exists(sidecar))
                 {
                     ClearAll();
-                    Plugin.Log.LogInfo("No claims file for this save; starting without claims.");
+                    FirstStart.NoClaimsFile = true;
+                    Plugin.Log.LogInfo("No claims file for this save; every autolathe gets its claim now.");
                     return;
                 }
                 ClaimFile file;
@@ -172,6 +174,7 @@ namespace Verboten.Game
                 Plugin.Players.Load(file.Players);
                 Robots.Load(file.Robots);
                 World.Minute = file.ServerMinutes;
+                FirstStart.BuildersKnown = file.BuildersKnown;
                 Plugin.Log.LogInfo($"{Plugin.Store.Index.Count} claim(s) loaded from {sidecar}");
             }
             catch (Exception ex)
@@ -190,6 +193,7 @@ namespace Verboten.Game
             Plugin.Players.Clear();
             Robots.Reset();
             World.Minute = 0;
+            FirstStart.Reset();
         }
 
         private static string KeepBrokenFile(string file)

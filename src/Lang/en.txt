@@ -81,8 +81,18 @@ Try about {m} m further {dir}.
 [more]
 Everything else: /claim help
 
+[welcome.title]
+Welcome! Bases on this server are protected.
+
+[welcome.benefit]
+Build an {anchor} and everything you built around it is yours alone, even while you are offline.
+
+[welcome.commands]
+Can I build here? /claim check
+Everything else: /claim help
+
 [join.rules]
-Betreten VERBOTEN! Other people's bases are off limits without the owner's permission – trespassers will be shot – sorry – disconnected after {seconds} seconds.
+Betreten VERBOTEN: other people's bases are off limits. Flares mark the border when you get close. Whoever stays inside is disconnected after {seconds} seconds.
 
 [join.commands]
 Before you build: /claim check – borders: /claim show – house rules: /claim help
@@ -105,7 +115,7 @@ Verboten: your game uses the host's SteamID. Two players cannot share one.
 # ---------------------------------------------------------------- explanations (windows)
 
 [expiry]
-It stays protected as long as you or a friend come by at least every {days} days. After that it is derelict, and anyone may take it over.
+It stays protected as long as you or a friend come by at least every {days} real days. After that it is derelict, and anyone may take it over.
 
 [guide.title]
 Betreten VERBOTEN! Bases on this server are protected – soon yours too.
@@ -129,7 +139,7 @@ Your property is now under protection: {claim}
 {w} x {d} m – the border is marked for 30 seconds.
 
 [created.add]
-Offer a friendship: /claim add <player>
+Offer a friendship: /claim add
 
 [pin.tip]
 Tip: /claim pin <code> (up to {max} characters) keeps your base yours, even if someone fakes your identity.
@@ -141,7 +151,7 @@ This base is now yours: {claim}
 {w} x {d} m. The previous owner was away for too long. The border is marked for 30 seconds.
 
 [takenover.add]
-  Offer a friendship:   /claim add <player>
+  Offer a friendship:   /claim add
 
 [takenover.grow]
   It grows and shrinks with your base.
@@ -158,10 +168,34 @@ Tip: /claim check (planning permission) tells you beforehand. You can take the {
 
 Build a new {anchor} to protect your base again.
 
+[first.title]
+This server protects bases now, and yours is one of them:
+
+[first.title_none]
+This server protects bases now, but yours is not protected yet.
+
+[first.claim]
+{w} x {d} m around the {anchor} at ({x}, {z})
+
+[first.meaning]
+Everything you built there is yours alone, even while you are offline.
+
+[first.show]
+See the border: /claim show
+
+[first.refused]
+The {anchor} at ({x}, {z}) has no claim: {reason}
+
+[first.shared]
+{player} built or lives here too. If you belong together, offer a friendship first: /claim add. Then take the {anchor} down and put it up again.
+
 # ---------------------------------------------------------------- claims: creating, growing
 
 [anchor.backup]
 This {anchor} is a spare for {claim}: if the other one is taken down, the claim stays exactly as it is.
+
+[anchor.pin]
+This {anchor} gets its claim as soon as you enter your PIN: /claim pin <your PIN>
 
 [anchor.handover]
 {claim} now belongs to the {anchor} at ({x}, {z}). The claim stays exactly as it is.
@@ -176,7 +210,7 @@ You already own {max} claims – that is the most anyone may. Give one up first 
 This is the derelict base of {owner} – you may take it over.
 
 [eval.foreign]
-There are structures of {player} here. Registering someone else's base is not permitted.
+There are structures of {player} here. Registering someone else's base is not permitted. If you build together, offer a friendship first: /claim add. Then take the {anchor} down and put it up again.
 
 [eval.ok]
 Your base can be protected here.
@@ -185,7 +219,7 @@ Your base can be protected here.
 {claim} registered.
 
 [fit.note]
-Not all of your base is covered – there are structures of {players} in it or right next to it. If you build together, add them as friends: /claim add <player>
+Not all of your base is covered – there are structures of {players} in it or right next to it. If you build together, offer a friendship: /claim add
 
 [fit.outside]
 Not all of your base is covered. Outside and not protected: {count} of your structures.
@@ -228,11 +262,26 @@ Attention, private property: {claim}. Trespassers are removed from the server af
 [trespass.inside]
 You are on {claim} without permission. Kindly leave the premises within {seconds} seconds.
 
+[trespass.countdown]
+{seconds} seconds left to leave {claim}.
+
 [trespass.kicked]
-You were removed from the server for trespassing on {claim}. Ordnung muss sein.
+You stayed on {claim} without permission, so the server disconnected you automatically. This is no ban: join again right away and you will be standing outside the border. Ordnung muss sein.
 
 [trespass.blocked]
 You were removed from the server for trespassing on {claim} again. Banned from the premises: {minutes} minutes.
+
+[border.kicked]
+You were just disconnected because you stayed on {claim}. Now you are standing outside.
+
+[border.title]
+Stop! This is {claim}.
+
+[border.rule]
+Only {owner} can let you in, so ask in the chat. Anyone else is disconnected after {seconds} seconds inside.
+
+[border.flares]
+The flares mark the border. No building or dumping within {m} m of it.
 
 [denied.attack]
 {claim} {status}. Attacking and altering: VERBOTEN.
@@ -266,6 +315,12 @@ You were removed from the server for trespassing on {claim} again. Banned from t
 
 [denied.hazard]
 {claim} {status}. Don't play with fire.
+
+[denied.zone]
+Too close to {claim}. Building, dumping, fire and gas within {m} m of the border: VERBOTEN.
+
+[denied.pin]
+PIN missing: your rights on {claim} are suspended until you type /claim pin <your PIN>
 
 [status.private]
 is private property
@@ -361,7 +416,7 @@ Guests: come in and open doors – nothing else
 Everyone else: stays outside. There is nothing for them to touch anyway.
 
 [help.expiry]
-Protected as long as you or a friend come by at least every {days} days. After that it is derelict, and anyone may take it over.
+Protected as long as you or a friend come by at least every {days} real days. After that it is derelict, and anyone may take it over.
 
 [info.need_inside]
 Stand on the claim to use /claim info.
@@ -373,7 +428,7 @@ You are not standing on a claim.
   You: {role}
 
 [info.expiry]
-  Stays protected as long as the owner or a friend comes by at least every {days} days.
+  Stays protected as long as the owner or a friend comes by at least every {days} real days.
 
 [info.server]
   Stays protected for good: claims of the server never expire.
@@ -414,8 +469,11 @@ Stand in a derelict base to take it over (see /claim find).
 [take.no_anchor]
 There is no {anchor} on this base any more. Build one to take it over.
 
+[list.nobody_online]
+Nobody else is online right now.
+
 [add.usage]
-Usage: /claim add <player> [guest]
+Friend (both ways, all bases): /claim add <number>   Guest (this base only): /claim add <number> guest
 
 [add.is_owner]
 {player} owns this claim.
@@ -451,7 +509,7 @@ What you built at the edge of a base of {player} is no longer part of it – you
 {player} already has an open invitation (for at most {min} more minute(s)).
 
 [invite.sent]
-Friendship offered to {player} – the offer is valid for {min} minutes. You are friends only after {player} accepts with /claim yes.
+Friendship offered to {player} – the offer is valid for {min} minutes. It works both ways, on all bases of both, as soon as {player} accepts with /claim yes.
 
 [invite.title]
 {player} offers you a friendship.
@@ -472,7 +530,10 @@ Accept: /claim yes (within {min} minutes). To decline, just do nothing.
 You have no open invitation. Invitations are valid for {min} minutes.
 
 [remove.usage]
-Usage: /claim remove <player> – ends a friendship or an entry, on both sides. To leave a base: /claim remove <owner>
+End a friendship or an entry, on both sides: /claim remove <number>
+
+[remove.nobody]
+You have no friends or guests and are not registered on anyone else's base.
 
 [remove.not_member]
 There is nothing to end between you and {player}: no friendship, no entry.
@@ -499,7 +560,7 @@ There is already a claim called '{name}'.
 Claim renamed to '{name}'.
 
 [owner.usage]
-Usage: /claim owner <player>
+Hand your claim over: /claim owner <number>
 
 [owner.need_inside]
 Stand on the claim you want to hand over.
@@ -743,6 +804,7 @@ Commands
 /claim info – details of the claim you are standing on
 
 [help.cmd_people]
+/claim add – lists who is online, with numbers
 /claim add <player> – offer a friendship (both ways, on all bases)
 /claim add <player> guest – register a guest on this base
 /claim yes – accept an invitation

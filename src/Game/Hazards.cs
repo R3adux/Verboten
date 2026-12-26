@@ -94,12 +94,6 @@ namespace Verboten.Game
                     OnServer.Interact(item.InteractOpen, 0);
                     Protection.Refused(id, claim, "hazard", $"open {Claim.CleanName(item.DisplayName) ?? "gas canister"} (closed it)");
                 }
-                else if (item is Jetpack jetpack && !(jetpack is JetpackElectric) && jetpack.InteractActivate != null &&
-                         jetpack.InteractActivate.State != 0)
-                {
-                    OnServer.Interact(jetpack.InteractActivate, 0);
-                    Protection.Refused(id, claim, "hazard", "jetpack (switched it off)");
-                }
                 else if (item is DynamicGasCanister tank && tank.OutputSetting > 0f)
                 {
                     tank.OutputSetting = 0f;

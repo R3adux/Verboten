@@ -142,6 +142,7 @@ namespace Verboten.Game
             }
             Plugin.Log.LogInfo($"{a.Name} ({a.SteamId}) confirmed the PIN.");
             a.Reply(L.T("pin.ok"));
+            Anchor.AfterPin(a.SteamId, a.Name);
         }
 
         public static string AddressOf(long connection)

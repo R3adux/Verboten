@@ -132,6 +132,26 @@ namespace Verboten.Tests
         }
 
         [Fact]
+        public void WindowsShown_SurviveSaving_AnOldFileKnowsNoBorderWindow()
+        {
+            var list = new KnownPlayerList();
+            list.GetOrAdd(Bob).RulesShown = list.GetOrAdd(Bob).BorderShown = true;
+            using var ms = new MemoryStream();
+            ClaimFile.Write(ms, new ClaimFile { BuildersKnown = true, Players = list.CopyForSave() });
+            ms.Position = 0;
+            var file = ClaimFile.Read(ms);
+            Assert.True(file.BuildersKnown);
+            Assert.True(file.Players[0].RulesShown && file.Players[0].BorderShown);
+
+            string old = $"<?xml version=\"1.0\"?><Verboten Format=\"1\"><Player SteamId=\"{Bob}\" RulesShown=\"true\" /></Verboten>";
+            using var before = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(old));
+            file = ClaimFile.Read(before);
+            Assert.False(file.BuildersKnown);
+            Assert.True(file.Players[0].RulesShown);
+            Assert.False(file.Players[0].BorderShown);
+        }
+
+        [Fact]
         public void FindByName_ExactAndCaseInsensitive()
         {
             var list = new KnownPlayerList();

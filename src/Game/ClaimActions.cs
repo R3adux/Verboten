@@ -40,11 +40,12 @@ namespace Verboten.Game
             var problem = ClaimGeometry.StartAround(candidate, index.Active, World.LandingZones());
             if (problem != null) return Result.Fail(L.Problem(problem) + ".", L.MoveHint(problem));
             var foreign = World.ForeignActiveStructures(candidate.MinX, candidate.MaxX, candidate.MinZ, candidate.MaxZ, id => IsOurs(candidate, id));
-            if (foreign.Count > 0)
-                return Result.Fail(L.T("eval.foreign", ("player", World.NameOf(foreign[0].OwnerClientId))));
+            if (foreign.Count > 0) return Result.Fail(SharedBase(World.NameOf(foreign[0].OwnerClientId)));
             FitToBase(candidate, out string note);
             return new Result { Success = true, Claim = candidate, Note = note, Message = L.T("eval.ok") };
         }
+
+        public static string SharedBase(string others) => L.T("eval.foreign", ("player", others), ("anchor", L.Anchor));
 
         public static string QuickProblem(ulong owner, Vector3 at)
         {
@@ -127,7 +128,7 @@ namespace Verboten.Game
         private static string Uncovered(Claim c, List<Vector3> own)
         {
             int outside = 0;
-            bool another = false, mayFound = Plugin.Store.Index.OwnedBy(c.OwnerId).Count + 1 < MaxClaims;
+            bool another = false, mayFound = Plugin.Store.Index.OwnedBy(c.OwnerId).FindAll(o => o.Id != c.Id).Count + 1 < MaxClaims;
             foreach (var p in own)
             {
                 if (c.Contains(p.x, p.z)) continue;

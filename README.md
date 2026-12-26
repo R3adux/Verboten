@@ -14,7 +14,7 @@ Strangers can stare at your base all day. Touching it is verboten. And no, a hac
 
 2. Friends can do everything you can, on your bases and theirs. Only adding or removing people stays with the owner. If one of you ends the friendship, it ends for both.
 3. Guests can come in and open doors. That's it.
-4. Strangers get a warning at the border. Walk in anyway and they've got 15 seconds before the server throws them out. Third time, they get a 30 minute timeout.
+4. Strangers get stopped at the border and told whose base it is. If they walk in anyway, they've got 15 seconds before the server throws them out. They can come right back and stand outside then. Third time, they get a 30 minute timeout.
 
    ![A stranger thrown out](docs/workshop/rauswurf.gif)
 
@@ -22,7 +22,7 @@ Strangers can stare at your base all day. Touching it is verboten. And no, a hac
 
    ![A grenade thrown over the fence lands back](docs/workshop/granate.gif)
 
-6. Fire and gas are off limits too. Strangers and guests can't light flares, weld, arm grenades, use extinguishers, open tanks or fly gas jetpacks in your base. Anything else they bring gets switched off, except suit, helmet, lights, tablet and tools.
+6. Fire and gas are off limits too. Strangers and guests can't light flares, weld, arm grenades, use extinguishers or open tanks in your base, and their jetpacks let no gas out. Anything else they bring gets switched off, except suit, helmet, lights, tablet and tools.
 7. Explosions don't hurt your claim, no matter who blew what up. Only your own machines going boom inside your base can still wreck it.
 8. Griefing from outside doesn't work either. Strangers can't hook a microwave pylon into your grid, land a rocket on your launch mount or drop a delivery into your base.
 9. Strangers have to keep their claims 10 m away from yours, and nobody gets to claim the landing zone.
@@ -34,6 +34,7 @@ Strangers can stare at your base all day. Touching it is verboten. And no, a hac
 /claim help                 your base, a map, the rules
 /claim check                can I build here?
 /claim show                 flares on the borders for 30 s
+/claim add                  who's online? the numbers work as names
 /claim add <player>         offer a friendship
 /claim add <player> guest   add a guest
 /claim yes                  accept
@@ -47,7 +48,7 @@ Strangers can stare at your base all day. Touching it is verboten. And no, a hac
 
 1. Install BepInEx 5 and [StationeersLaunchPad](https://github.com/StationeersLaunchPad/StationeersLaunchPad) on the machine that runs the world.
 2. Subscribe on the [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3860511422), start the world, done.
-3. Dedicated server: grab the [latest release](https://github.com/R3adux/Verboten/releases/latest) and unpack it into the server's mods folder.
+3. Dedicated server: grab the [latest release](https://github.com/R3adux/Verboten/releases/latest) and unpack it into the server's mods folder. Stationeers Server UI (SSUI) works too.
 
 Settings in `BepInEx/config/verboten.stationeers.cfg`:
 
@@ -66,7 +67,10 @@ Admins can rename, delete, hand over and list all bases and reset PINs. On dedic
 
 - Claims are always rectangles. A big or weirdly shaped base just gets a few, each with its own autolathe.
 - Friendships are always between two players, so a group of four needs six. Annoying, I know.
-- Works with old worlds too. Everyone rebuilds their autolathe in their base and the claim picks up everything they built there before.
+- Old worlds work too. Every base with an autolathe is protected from the first start, nobody has to rebuild anything. Only if several of you built the same base, become friends first and put the autolathe up again.
+- Nobody can claim a base you built, even if you don't have an autolathe yet. The 7 days count there too.
+- Storms aren't covered. The weather can't read signs.
+- You can remove the mod any time. Claims live in their own file, your save stays as it is.
 
 ---
 

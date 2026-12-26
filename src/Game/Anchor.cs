@@ -41,48 +41,70 @@ namespace Verboten.Game
             {
                 if (!InWorld || __instance == null) return;
                 if (!TryGetBuilder(__1, out ulong builder, out string name)) return;
+                if (IsAnchor(__instance))
+                {
+                    if (Pins.IsLocked(builder)) WaitForPin(builder, __instance.ReferenceId);
+                    else AnchorBuilt(__instance, builder, name);
+                    return;
+                }
                 if (Pins.IsLocked(builder)) return;
-
                 var p = __instance.Position;
-                if (!IsAnchor(__instance))
-                {
-                    ClaimActions.FollowBase(builder, p);
-                    ForCommunity(__instance, builder, p);
-                    BuildGuide.OnBuilt(builder, name, p);
-                    return;
-                }
-
-                var index = Plugin.Store.Index;
-                var inside = index.At(p.x, p.z);
-                if (inside != null)
-                {
-                    if (inside.RoleOf(builder) == Role.Owner || inside.RoleOf(builder) == Role.Friend)
-                        Notify.Chat(builder, L.T("anchor.backup", ("anchor", L.Anchor), ("claim", inside.DisplayName)));
-                    ClaimActions.FollowBase(builder, p);
-                    ForCommunity(__instance, builder, p);
-                    return;
-                }
-                bool open = index.AbandonedAt(p.x, p.z) == null;
-                if (open && ClaimActions.FollowBase(builder, p, hint: false, ownOnly: true)) { ForCommunity(__instance, builder, p); Backup(builder, p); return; }
-                var result = ClaimActions.CanFound(builder) ? ClaimActions.CreateFromAnchor(builder, name, p, __instance.ReferenceId) : null;
-                if (result == null || !result.Success)
-                {
-                    if (open && ClaimActions.FollowBase(builder, p, hint: false)) { ForCommunity(__instance, builder, p); Backup(builder, p); return; }
-                    if (result == null) { Notify.Chat(builder, L.T("eval.limit", ("max", ClaimActions.MaxClaims))); return; }
-                    Plugin.Log.LogInfo($"{AnchorName} built by {name} ({builder}): {result.Message}");
-                    Notify.Popup(builder, Texts.Refused(result.Message, result.Hint));
-                    BorderDisplay.ShowNear(builder, BorderDisplay.Duration);
-                    return;
-                }
-                Plugin.Log.LogInfo($"{AnchorName} built by {name} ({builder}): {result.Message}");
-                Notify.Popup(builder, result.TookOver ? Texts.TakenOver(result.Claim) : Texts.Created(result.Claim, result.Note, Texts.PinTipFor(builder)));
-                BorderDisplay.ShowNewClaim(builder, result.Claim);
-                BuildGuide.MarkShown(builder);
+                ClaimActions.FollowBase(builder, p);
+                ForCommunity(__instance, builder, p);
+                BuildGuide.OnBuilt(builder, name, p);
             }
             catch (Exception ex)
             {
                 Plugin.Log.LogError($"Creating a claim for a new {AnchorName} failed: {ex}");
             }
+        }
+
+        private static void AnchorBuilt(Structure anchor, ulong builder, string name)
+        {
+            var p = anchor.Position;
+            var index = Plugin.Store.Index;
+            var inside = index.At(p.x, p.z);
+            if (inside != null)
+            {
+                if (inside.RoleOf(builder) == Role.Owner || inside.RoleOf(builder) == Role.Friend)
+                    Notify.Chat(builder, L.T("anchor.backup", ("anchor", L.Anchor), ("claim", inside.DisplayName)));
+                ClaimActions.FollowBase(builder, p);
+                ForCommunity(anchor, builder, p);
+                return;
+            }
+            bool open = index.AbandonedAt(p.x, p.z) == null;
+            if (open && ClaimActions.FollowBase(builder, p, hint: false, ownOnly: true)) { ForCommunity(anchor, builder, p); Backup(builder, p); return; }
+            var result = ClaimActions.CanFound(builder) ? ClaimActions.CreateFromAnchor(builder, name, p, anchor.ReferenceId) : null;
+            if (result == null || !result.Success)
+            {
+                if (open && ClaimActions.FollowBase(builder, p, hint: false)) { ForCommunity(anchor, builder, p); Backup(builder, p); return; }
+                if (result == null) { Notify.Chat(builder, L.T("eval.limit", ("max", ClaimActions.MaxClaims))); return; }
+                Plugin.Log.LogInfo($"{AnchorName} built by {name} ({builder}): {result.Message}");
+                Notify.Popup(builder, Texts.Refused(result.Message, result.Hint));
+                BorderDisplay.ShowNear(builder, BorderDisplay.Duration);
+                return;
+            }
+            Plugin.Log.LogInfo($"{AnchorName} built by {name} ({builder}): {result.Message}");
+            Notify.Popup(builder, result.TookOver ? Texts.TakenOver(result.Claim) : Texts.Created(result.Claim, result.Note, Texts.PinTipFor(builder)));
+            BorderDisplay.ShowNewClaim(builder, result.Claim);
+            BuildGuide.MarkShown(builder);
+        }
+
+        private static readonly Dictionary<ulong, List<long>> WaitingForPin = new Dictionary<ulong, List<long>>();
+
+        private static void WaitForPin(ulong builder, long anchorId)
+        {
+            if (!WaitingForPin.TryGetValue(builder, out var ids)) WaitingForPin[builder] = ids = new List<long>();
+            ids.Add(anchorId);
+            Notify.Chat(builder, L.T("anchor.pin", ("anchor", L.Anchor)));
+        }
+
+        public static void AfterPin(ulong builder, string name)
+        {
+            if (!WaitingForPin.TryGetValue(builder, out var ids)) return;
+            WaitingForPin.Remove(builder);
+            foreach (long id in ids)
+                if (Thing.Find(id) is Structure s && IsAnchor(s) && !s.BeingDestroyed && s.OwnerClientId == builder) AnchorBuilt(s, builder, name);
         }
 
         private static void ForCommunity(Structure s, ulong builder, Vector3 p)
@@ -192,6 +214,7 @@ namespace Verboten.Game
                         : $"{claim.DisplayName}: its {AnchorName} (#{claim.AnchorId}) no longer exists.");
                     AnchorGone(claim, claim.AnchorId, 0);
                 }
+                FirstStart.Run();
                 ClaimActions.RegrowAll();
                 Markers.Update();
             }
@@ -201,7 +224,11 @@ namespace Verboten.Game
             }
         }
 
-        public static void OnWorldLeft() => _validated = false;
+        public static void OnWorldLeft()
+        {
+            _validated = false;
+            WaitingForPin.Clear();
+        }
     }
 
     public static class Notify
