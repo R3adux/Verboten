@@ -75,11 +75,7 @@ namespace Verboten.Game
             var structure = Constructor.SpawnConstruct(new CreateStructureInstance(prefab, grid, Quaternion.identity, 0UL));
             if (structure == null) return;
 
-            string name = L.T("marker.name", ("claim", claim.DisplayName));
-            OnServer.SetCustomName(structure, name);
-            try { NetworkServer.SendToClients(new ThingRenameMessage { ThingId = structure.ReferenceId, ThingName = name }, NetworkChannel.GeneralTraffic, -1L); }
-            catch (Exception ex) { Plugin.Log.LogWarning($"Could not send the beacon name: {ex.Message}"); }
-
+            OnServer.SetCustomName(structure, L.T("marker.name", ("claim", claim.DisplayName)));
             Ids.Add(structure.ReferenceId);
             Plugin.Store.Update(claim.Id, c => c.MarkerId = structure.ReferenceId);
             Plugin.Log.LogInfo($"Tracker beacon placed for abandoned {claim.DisplayName} at ({spot.Value.x:0}, {spot.Value.z:0}).");

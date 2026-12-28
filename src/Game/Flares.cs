@@ -15,7 +15,8 @@ namespace Verboten.Game
     public static class Flares
     {
         private const string Prefab = "ItemRoadFlare";
-        public const int LandingZoneFlares = 12;
+        public const float Duration = 30f;
+        private const int LandingZoneFlares = 12;
         private const float Height = 1.5f;
         private const int MaxPerArea = 32;
 
@@ -40,9 +41,8 @@ namespace Verboten.Game
 
         public static bool IsFlare(long referenceId) => referenceId != 0 && Ids.Contains(referenceId);
 
-        public static void AtCorners(IList<Claim> group, bool own, float seconds)
+        public static void AtCorners(IList<Claim> group, bool own)
         {
-            if (group == null || group.Count == 0) return;
             var color = own ? ColorType.Gray : ColorType.Khaki;
             var parts = new List<Box>();
             foreach (var c in group) parts.Add(c.Bounds);
@@ -52,17 +52,12 @@ namespace Verboten.Game
             for (int k = 0; k < corners.Count; k += step)
             {
                 var (x, z) = corners[k];
-                result.Add(Place($"c:{Mathf.RoundToInt(x * 10f)}:{Mathf.RoundToInt(z * 10f)}", x, z, group[0].AnchorY, color, seconds));
+                result.Add(Place($"c:{Mathf.RoundToInt(x * 10f)}:{Mathf.RoundToInt(z * 10f)}", x, z, group[0].AnchorY, color));
             }
             result.Log($"corners of {group[0].DisplayName}" + (group.Count > 1 ? $" (+{group.Count - 1} touching)" : ""), corners.Count);
         }
 
-        public static void AtCorners(Claim claim, bool own, float seconds)
-        {
-            if (claim != null) AtCorners(new List<Claim> { claim }, own, seconds);
-        }
-
-        public static void AroundLandingZone(LandingZone zone, int number, float y, float seconds)
+        public static void AroundLandingZone(LandingZone zone, int number, float y)
         {
             float r = zone.ProtectedRadius;
             var result = new Placed();
@@ -71,7 +66,7 @@ namespace Verboten.Game
                 double a = 2 * Math.PI * i / LandingZoneFlares;
                 float x = zone.X - r * (float)Math.Sin(a), z = zone.Z - r * (float)Math.Cos(a);
                 var color = i % (LandingZoneFlares / 4) == 0 ? ColorType.Yellow : ColorType.Red;
-                result.Add(Place($"z:{number}:{i}", x, z, y, color, seconds));
+                result.Add(Place($"z:{number}:{i}", x, z, y, color));
             }
             result.Log($"landing zone {number + 1}", LandingZoneFlares);
         }
@@ -99,10 +94,10 @@ namespace Verboten.Game
             }
         }
 
-        private static Outcome Place(string key, float x, float z, float y, ColorType color, float seconds)
+        private static Outcome Place(string key, float x, float z, float y, ColorType color)
         {
             if (!GameManager.RunSimulation) return Outcome.Failed;
-            float until = Time.unscaledTime + seconds;
+            float until = Time.unscaledTime + Duration;
             if (Spots.TryGetValue(key, out var lit))
             {
                 var existing = Thing.Find(lit.Id);

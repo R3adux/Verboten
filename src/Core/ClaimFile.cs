@@ -22,6 +22,7 @@ namespace Verboten.Core
         [XmlAttribute] public bool BuildersKnown;
         [XmlElement("Claim")] public List<Claim> Claims = new List<Claim>();
         [XmlElement("Friendship")] public List<Friendship> Friendships = new List<Friendship>();
+        [XmlElement("Guest")] public List<GuestEntry> Guests = new List<GuestEntry>();
         [XmlElement("Player")] public List<KnownPlayer> Players = new List<KnownPlayer>();
         [XmlElement("Robot")] public List<RobotOwner> Robots = new List<RobotOwner>();
 
@@ -49,6 +50,7 @@ namespace Verboten.Core
                 file = (ClaimFile)Serializer.Deserialize(reader) ?? new ClaimFile();
             if (file.Claims == null) file.Claims = new List<Claim>();
             if (file.Friendships == null) file.Friendships = new List<Friendship>();
+            if (file.Guests == null) file.Guests = new List<GuestEntry>();
             if (file.Players == null) file.Players = new List<KnownPlayer>();
             if (file.Robots == null) file.Robots = new List<RobotOwner>();
             return file;

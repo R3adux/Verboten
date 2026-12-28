@@ -139,7 +139,7 @@ namespace Verboten.Game
             }
             foreach (var h in Human.AllHumans)
             {
-                if (h == null || h.State == EntityState.Dead || h.State == EntityState.Decay) continue;
+                if (h == null || Identity.IsBody(h)) continue;
                 ulong id = Identity.SteamIdOf(h);
                 var p = h.Position;
                 if (id == c.OwnerId || others.Contains(id) || !Identity.IsValidSteamId(id) || !c.Contains(p.x, p.z)) continue;

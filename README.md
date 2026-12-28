@@ -13,12 +13,9 @@ Strangers can stare at your base all day. Touching it is verboten. And no, a hac
    ![Border flares around a base](docs/workshop/fackeln.gif)
 
 2. Friends can do everything you can, on your bases and theirs. Only adding or removing people stays with the owner. If one of you ends the friendship, it ends for both.
-3. Guests can come in and open doors. That's it.
-4. Strangers get stopped at the border and told whose base it is. If they walk in anyway, they've got 15 seconds before the server throws them out. They can come right back and stand outside then. Third time, they get a 30 minute timeout.
-
-   ![A stranger thrown out](docs/workshop/rauswurf.gif)
-
-5. Inside your claim strangers can't build, tear down, open crates, use machines, dig, touch your animals or shoot. Junk they throw over the fence lands back at their feet and you get told who tried what.
+3. Guests can open the doors at all your bases. That's it.
+4. Strangers can walk in and look around as long as they like, but doors stay shut for them. Flares at the border and a line in the chat tell them whose base it is. If someone gets locked in, they leave the server, join again and stand outside.
+5. Inside your claim strangers can't build, tear down, open crates, use machines, dig, touch your animals or shoot. They can't drag you out of bed or take your suit while you're asleep either. Junk they throw over the fence lands back at their feet and you get told who tried what.
 
    ![A grenade thrown over the fence lands back](docs/workshop/granate.gif)
 
@@ -31,16 +28,16 @@ Strangers can stare at your base all day. Touching it is verboten. And no, a hac
 ![Befehle · commands](docs/workshop/befehle.png)
 
 ```text
-/claim help                 your base, a map, the rules
-/claim check                can I build here?
-/claim show                 flares on the borders for 30 s
-/claim add                  who's online? the numbers work as names
-/claim add <player>         offer a friendship
-/claim add <player> guest   add a guest
-/claim yes                  accept
-/claim remove <player>      end a friendship or guest entry
-/claim pin <code>           IP servers: keeps your bases yours
+/claim help            your base, a map, the rules
+/claim check           can I build here? shows the borders too
+/claim guest <name>    may open your doors
+/claim friend <name>   may do everything, both ways
+/claim yes             accept a friendship
+/claim remove <name>   ends it again
+/claim pin <code>      IP servers: keeps your bases yours
 ```
+
+Part of the name is enough and typos are fine. Without a name you get whoever is standing next to you.
 
 ![The help window with the map](docs/workshop/hilfe.png)
 
@@ -57,11 +54,10 @@ Settings in `BepInEx/config/verboten.stationeers.cfg`:
 | Language | English | English or Deutsch |
 | ClaimsPerPlayer | 3 | claims per player |
 | ClaimExpiryDays | 7 | server days until an unattended base turns derelict |
-| KickAfterSeconds | 15 | how long strangers may stay inside, 2 to 60 |
 | BuildingInLandingZone | true | false: only admins build at the landing zone |
 | AdminSteamIds | empty | more admins, the host always is one. Over IP they need a PIN first |
 
-Admins can rename, delete, hand over and list all bases and reset PINs. On dedicated servers everyone joins over IP, so do it in this order: join, set a PIN with `/claim pin`, then put your SteamID into AdminSteamIds and restart. Pick a long one, it's all that keeps others from being you. `/claim owner server` gives a base to the server. Anyone can visit it and open doors, only admins can change it, and it never turns derelict.
+Admins can rename, delete, hand over and list all bases and reset PINs. On dedicated servers everyone joins over IP, so do it in this order: join, set a PIN with `/claim pin`, then put your SteamID into AdminSteamIds and restart. Pick a long one, it's all that keeps others from being you. `/claim owner server` gives a base to the server. Anyone can visit it and open doors, only admins can change it, and it never turns derelict. If someone just gets on everybody's nerves, use kick or ban in the server console. That works over IP too.
 
 ![Gut zu wissen · good to know](docs/workshop/gut-zu-wissen.png)
 

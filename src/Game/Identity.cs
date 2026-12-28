@@ -66,6 +66,8 @@ namespace Verboten.Game
 
         public static string NameOf(Client client) => Verboten.Core.Claim.CleanName(client?.name) ?? "?";
 
+        public static bool IsBody(Human human) => human.State == EntityState.Dead || human.State == EntityState.Decay;
+
         public static ulong SteamIdOf(Human human)
         {
             if (human == null) return 0;

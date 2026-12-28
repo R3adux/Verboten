@@ -169,14 +169,41 @@ namespace Verboten.Game
             return SpawnPoint.GetSafePoint(fallback, Vector3.zero, avoidStructure: true);
         }
 
+        public static Vector3 NextTo(Vector3 spot, Claim claim, ulong id)
+        {
+            var away = new Vector3(spot.x - (claim.MinX + claim.MaxX) / 2f, 0f, spot.z - (claim.MinZ + claim.MaxZ) / 2f).normalized * 3f;
+            foreach (var way in new[] { away, new Vector3(-away.z, 0f, away.x), new Vector3(away.z, 0f, -away.x) })
+            {
+                var safe = SpawnPoint.GetSafePoint(spot + way, Vector3.zero, avoidStructure: true);
+                if (Plugin.Store.Index.FirstBlockingNear(safe.x, safe.z, 0f, id, Permission.Containers) == null) return safe;
+            }
+            return spot;
+        }
+
         private static float Flat(Vector3 a, Vector3 b) => (a.x - b.x) * (a.x - b.x) + (a.z - b.z) * (a.z - b.z);
+
+        public static List<DynamicThing> Dragged(Human human)
+        {
+            var dragged = new List<DynamicThing>();
+            foreach (var hand in new[] { human.LeftHandSlot, human.RightHandSlot })
+                if (hand?.Get() is DynamicThing thing && thing.IsBeingDragged) dragged.Add(thing);
+            return dragged;
+        }
+
+        private static void LetGo(Rigidbody person)
+        {
+            foreach (var pivot in UnityEngine.Object.FindObjectsOfType<HingeJoint>())
+                if (pivot.connectedBody == person) UnityEngine.Object.Destroy(pivot.gameObject);
+        }
 
         public static void Teleport(DynamicThing thing, Vector3 position)
         {
             if (thing == null) return;
             var limp = thing is Entity entity && entity.IsRagdoll ? entity : null;
             if (limp != null) limp.SetRagdoll(false);
+            if (thing is Human) LetGo(thing.RigidBody);
             thing.ThingTransformPosition = position;
+            thing.Position = position;
             var body = thing.RigidBody;
             if (body != null)
             {

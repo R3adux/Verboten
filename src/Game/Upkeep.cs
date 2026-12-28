@@ -143,7 +143,7 @@ namespace Verboten.Game
             if (!BelongsToAClaim(id))
             {
                 var player = Plugin.Players.GetOrAdd(id);
-                if (!player.RulesShown && !Notify.IsHost(id))
+                if (!player.RulesShown)
                 {
                     player.RulesShown = true;
                     Notify.Popup(id, Texts.Welcome(Plugin.Store.Index.Abandoned.Count));

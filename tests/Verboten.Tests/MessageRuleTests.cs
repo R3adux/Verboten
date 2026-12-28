@@ -107,10 +107,10 @@ namespace Verboten.Tests
         [Fact]
         public void GettingUp_IsFreeForEveryone()
         {
-            Assert.Equal(Permission.None, MessageRules.GetUp.Needs);
-            Assert.Equal(MessageRules.Check.Permission, MessageRules.GetUp.Check);
+            Assert.Equal(Permission.None, MessageRules.OwnSeat.Needs);
+            Assert.Equal(MessageRules.Check.Permission, MessageRules.OwnSeat.Check);
             var index = new ClaimIndex(new[] { Make.Claim(0, 0) }, 1);
-            Assert.Null(index.FirstBlockingNear(0, 0, 0, Make.Stranger, MessageRules.GetUp.Needs));
+            Assert.Null(index.FirstBlockingNear(0, 0, 0, Make.Stranger, MessageRules.OwnSeat.Needs));
         }
 
         [Theory]
@@ -136,6 +136,17 @@ namespace Verboten.Tests
         [InlineData(false, false, true,  false, true,  true)]
         public void Click_MovesItems(bool onSlot, bool handEmpty, bool slotEmpty, bool ownBody, bool onItem, bool moves) =>
             Assert.Equal(moves, MessageRules.ClickMovesItems(onSlot, handEmpty, slotEmpty, ownBody, onItem));
+
+        [Theory]
+        [InlineData(1,  int.MaxValue, null,         false)]
+        [InlineData(25, null,         int.MaxValue, false)]
+        [InlineData(5,  5,            null,         false)]
+        [InlineData(5,  null,         5,            false)]
+        [InlineData(1,  null,         null,         true)]
+        [InlineData(5,  4,            int.MaxValue, true)]
+        [InlineData(5,  null,         4,            true)]
+        public void SplitFalls(int amount, int? hand, int? otherHand, bool falls) =>
+            Assert.Equal(falls, MessageRules.SplitFalls(amount, hand, otherHand));
 
         [Fact]
         public void UsingAndHazards_AreLikeDropping_WithoutTheOwnBodyExemption()

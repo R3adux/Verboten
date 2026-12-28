@@ -87,8 +87,6 @@ namespace Verboten.Core
 
         [XmlAttribute] public int AbsentMinutes;
 
-        [XmlAttribute] public long CreatedUtcTicks = DateTime.UtcNow.Ticks;
-
         [XmlElement("Member")] public List<ClaimMember> Members = new List<ClaimMember>();
         [XmlElement("Incident")] public List<Incident> Incidents = new List<Incident>();
 
@@ -138,7 +136,17 @@ namespace Verboten.Core
             if (steamId == OwnerId) return Role.Owner;
             if (IsServerOwned) return IsServerAdmin(steamId) ? Role.Owner : Role.Guest;
             if (Friends != null && Friends.Are(OwnerId, steamId)) return Role.Friend;
-            return FindMember(steamId) != null ? Role.Guest : Role.None;
+            return FindMember(steamId) != null || (Friends != null && Friends.IsGuest(OwnerId, steamId)) ? Role.Guest : Role.None;
+        }
+
+        public List<ulong> GuestIds()
+        {
+            var guests = new List<ulong>();
+            foreach (var m in Members) guests.Add(m.SteamId);
+            if (Friends != null)
+                foreach (var id in Friends.GuestsOf(OwnerId))
+                    if (!guests.Contains(id)) guests.Add(id);
+            return guests;
         }
 
         public Permission PermissionsOf(ulong steamId) => IsActive ? Roles.Of(RoleOf(steamId)) : Permission.All;

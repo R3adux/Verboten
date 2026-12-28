@@ -24,10 +24,10 @@ namespace Verboten.Core
             Publish(dirty: false);
         }
 
-        public void Load(IEnumerable<Claim> claims, IEnumerable<Friendship> friendships = null)
+        public void Load(IEnumerable<Claim> claims, IEnumerable<Friendship> friendships = null, IEnumerable<GuestEntry> guests = null)
         {
             _claims.Clear();
-            _friends = Friendships.From(friendships);
+            _friends = Friendships.From(friendships, guests);
             foreach (var c in claims)
             {
                 if (c == null) continue;
@@ -72,14 +72,26 @@ namespace Verboten.Core
 
         public bool SetFriends(ulong a, ulong b, bool friends)
         {
-            var next = friends ? _friends.With(a, b) : _friends.Without(a, b);
-            if (ReferenceEquals(next, _friends)) return false;
+            var next = _friends.WithoutGuests(a, b);
+            next = friends ? next.With(a, b) : next.Without(a, b);
+            bool changed = !ReferenceEquals(next, _friends);
+            foreach (var c in _claims)
+                if (c.OwnerId == a) changed |= c.Members.RemoveAll(m => m.SteamId == b) > 0;
+                else if (c.OwnerId == b) changed |= c.Members.RemoveAll(m => m.SteamId == a) > 0;
+            if (!changed) return false;
             _friends = next;
             Publish(dirty: true);
             return true;
         }
 
-        public List<Friendship> FriendsForSave() => _friends.ToList();
+        public bool AddGuest(ulong owner, ulong guest)
+        {
+            var next = _friends.WithGuest(owner, guest);
+            if (ReferenceEquals(next, _friends)) return false;
+            _friends = next;
+            Publish(dirty: true);
+            return true;
+        }
 
         public List<Claim> CopyForSave()
         {

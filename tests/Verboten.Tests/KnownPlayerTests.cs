@@ -1,4 +1,5 @@
 using System.IO;
+using System.Linq;
 using Verboten.Core;
 using Xunit;
 
@@ -75,7 +76,7 @@ namespace Verboten.Tests
             list.Seen(Bob, "Bo\u0001b\uD800", 1);
             var claim = Make.Claim(0, 0);
             claim.OwnerName = "Evil\u0007";
-            claim.AddIncident(1, "Evil\u0007 entered without permission");
+            claim.AddIncident(1, "Evil\u0007 tried to dig here");
             using var ms = new MemoryStream();
             ClaimFile.Write(ms, new ClaimFile { Claims = { claim }, Players = list.CopyForSave() });
             ms.Position = 0;
@@ -132,35 +133,32 @@ namespace Verboten.Tests
         }
 
         [Fact]
-        public void WindowsShown_SurviveSaving_AnOldFileKnowsNoBorderWindow()
+        public void WindowsShown_SurviveSaving_TheBorderWindowOfOldFilesIsIgnored()
         {
             var list = new KnownPlayerList();
-            list.GetOrAdd(Bob).RulesShown = list.GetOrAdd(Bob).BorderShown = true;
+            list.GetOrAdd(Bob).RulesShown = true;
             using var ms = new MemoryStream();
             ClaimFile.Write(ms, new ClaimFile { BuildersKnown = true, Players = list.CopyForSave() });
             ms.Position = 0;
             var file = ClaimFile.Read(ms);
             Assert.True(file.BuildersKnown);
-            Assert.True(file.Players[0].RulesShown && file.Players[0].BorderShown);
+            Assert.True(file.Players[0].RulesShown);
 
-            string old = $"<?xml version=\"1.0\"?><Verboten Format=\"1\"><Player SteamId=\"{Bob}\" RulesShown=\"true\" /></Verboten>";
+            string old = $"<?xml version=\"1.0\"?><Verboten Format=\"1\"><Player SteamId=\"{Bob}\" RulesShown=\"true\" BorderShown=\"true\" /></Verboten>";
             using var before = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(old));
             file = ClaimFile.Read(before);
             Assert.False(file.BuildersKnown);
             Assert.True(file.Players[0].RulesShown);
-            Assert.False(file.Players[0].BorderShown);
         }
 
         [Fact]
-        public void FindByName_ExactAndCaseInsensitive()
+        public void EveryoneEverSeen_IsListed()
         {
             var list = new KnownPlayerList();
             list.Seen(Bob, "Bob", 1);
-            list.Seen(Bob + 1, "Bobby", 1);
-            Assert.Single(list.FindByName("bob"));
-            Assert.Empty(list.FindByName("Bo"));
-            list.Seen(Bob + 2, "BOB", 2);
-            Assert.Equal(2, list.FindByName("Bob").Count);
+            list.Seen(Eve, "Eve", 1);
+            list.Seen(Eve, "Evelyn", 2);
+            Assert.Equal(new[] { "Bob", "Evelyn" }, list.All.Select(p => p.Name));
         }
 
         [Fact]

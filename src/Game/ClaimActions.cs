@@ -291,7 +291,7 @@ namespace Verboten.Game
             string key = !full ? "follow.blocked" : claim.IsServerOwned ? "follow.full_server" : CanFound(builder) ? "follow.full" : "follow.limit";
             Notify.Chat(builder, L.T(key, ("claim", claim.DisplayName), ("max", L.MaxSize), ("anchor", L.Anchor), ("count", MaxClaims),
                 ("gap", $"{ClaimGeometry.Gap:0}")));
-            BorderDisplay.ShowClaim(builder, claim, BorderDisplay.Duration);
+            BorderDisplay.ShowClaim(builder, claim);
         }
 
         private const float ShrinkAfter = 60f;
@@ -343,7 +343,7 @@ namespace Verboten.Game
             Plugin.Log.LogInfo($"{live.DisplayName} shrank with its base to {probe.Width:0} x {probe.Depth:0} m.");
             if (!Notify.IsHere(tell)) return;
             Notify.Chat(tell, L.T("shrink.done", ("claim", live.DisplayName), ("w", $"{probe.Width:0}"), ("d", $"{probe.Depth:0}")));
-            BorderDisplay.ShowClaim(tell, Plugin.Store.Index.FindById(claimId), BorderDisplay.Duration);
+            BorderDisplay.ShowClaim(tell, Plugin.Store.Index.FindById(claimId));
         }
 
         public static void Reset()
@@ -453,22 +453,18 @@ namespace Verboten.Game
             if (problem != null) return Result.Fail(L.Problem(problem) + ".");
 
             Markers.DestroyBeacon(abandoned.MarkerId);
+            c.MarkerId = 0;
             Plugin.Store.Batch(list =>
             {
-                var live = list.Find(x => x.Id == c.Id);
-                if (live == null) return false;
-                live.MarkerId = 0;
-                live.OwnerId = c.OwnerId; live.OwnerName = c.OwnerName; live.Name = null;
-                live.Members.Clear(); live.Incidents.Clear();
-                live.State = ClaimState.Active; live.AbsentMinutes = 0;
-                live.AnchorId = c.AnchorId; live.AnchorX = c.AnchorX; live.AnchorY = c.AnchorY; live.AnchorZ = c.AnchorZ;
-                live.MinX = c.MinX; live.MaxX = c.MaxX; live.MinZ = c.MinZ; live.MaxZ = c.MaxZ;
+                int i = list.FindIndex(x => x.Id == c.Id);
+                if (i < 0) return false;
+                list[i] = c;
                 return true;
             });
             Plugin.Log.LogInfo($"{oldName} taken over by {ownerName} ({owner}).");
-            int moved = NewOwner(c.Id, oldName, oldOwner, owner, ownerName);
+            NewOwner(c.Id, oldName, oldOwner, owner, ownerName);
             Notify.Tell(oldOwner, L.T("takeover.notice", ("claim", oldName), ("player", ownerName), ("days", Plugin.Settings.ClaimExpiryDays.Value)));
-            return new Result { Success = true, TookOver = true, Claim = Plugin.Store.Index.FindById(c.Id), Message = L.T("takeover.done", ("claim", c.DisplayName)) };
+            return new Result { Success = true, TookOver = true, Claim = Plugin.Store.Index.FindById(c.Id), Message = L.T("takenover.title", ("claim", c.DisplayName)) };
         }
 
         public static int NewOwner(string claimId, string claimName, ulong oldOwner, ulong newOwner, string newName)

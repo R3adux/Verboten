@@ -37,10 +37,10 @@ owner (everything)
 friend (everything except adding or removing people)
 
 [role.guest]
-guest (may come in and open doors – nothing else)
+guest (may open doors – nothing else)
 
 [role.none]
-no access
+visitor (may look, not touch)
 
 [role.admin]
 admin (everything)
@@ -88,14 +88,14 @@ Welcome! Bases on this server are protected.
 Build an {anchor} and everything you built around it is yours alone, even while you are offline.
 
 [welcome.commands]
-Can I build here? /claim check
+May I build here? /claim check
 Everything else: /claim help
 
 [join.rules]
-Betreten VERBOTEN: other people's bases are off limits. Flares mark the border when you get close. Whoever stays inside is disconnected after {seconds} seconds.
+Anfassen VERBOTEN: at other people's bases you may look, but not touch. Flares mark the border when you get close. Doors open only for the owner's friends and guests.
 
 [join.commands]
-Before you build: /claim check – borders: /claim show – house rules: /claim help
+May I build here? /claim check – everything else: /claim help
 
 [join.abandoned]
 Derelict bases up for grabs: {count}. Lost property office: /claim find
@@ -114,21 +114,6 @@ Verboten: your game uses the host's SteamID. Two players cannot share one.
 
 # ---------------------------------------------------------------- explanations (windows)
 
-[expiry]
-It stays protected as long as you or a friend come by at least every {days} real days. After that it is derelict, and anyone may take it over.
-
-[guide.title]
-Betreten VERBOTEN! Bases on this server are protected – soon yours too.
-
-[guide.here]
-At this very spot: {verdict}
-
-[guide.verdict.ok]
-possible – your base can be protected.
-
-[guide.verdict.abandoned]
-a derelict base – build your {anchor} here and it is yours.
-
 [guide.hint]
 No base can be protected here: {problem}
 
@@ -138,23 +123,15 @@ Your property is now under protection: {claim}
 [created.size]
 {w} x {d} m – the border is marked for 30 seconds.
 
-[created.add]
-Offer a friendship: /claim add
+[created.share]
+Open your doors to someone: /claim guest <name>
+Share everything with someone: /claim friend <name>
 
 [pin.tip]
 Tip: /claim pin <code> (up to {max} characters) keeps your base yours, even if someone fakes your identity.
 
 [takenover.title]
 This base is now yours: {claim}
-
-[takenover.size]
-{w} x {d} m. The previous owner was away for too long. The border is marked for 30 seconds.
-
-[takenover.add]
-  Offer a friendship:   /claim add
-
-[takenover.grow]
-  It grows and shrinks with your base.
 
 [refused]
 Your {anchor} stands, but this spot cannot be protected:
@@ -164,9 +141,7 @@ Your {anchor} stands, but this spot cannot be protected:
 Tip: /claim check (planning permission) tells you beforehand. You can take the {anchor} down and put it up elsewhere.
 
 [ended]
-{claim} is no longer protected: its {anchor} is gone (taken down or destroyed), and there is no other {anchor} on the claim.
-
-Build a new {anchor} to protect your base again.
+{claim} is no longer protected: its {anchor} is gone. Build a new one to protect the base again.
 
 [first.title]
 This server protects bases now, and yours is one of them:
@@ -181,13 +156,13 @@ This server protects bases now, but yours is not protected yet.
 Everything you built there is yours alone, even while you are offline.
 
 [first.show]
-See the border: /claim show
+See the border: /claim check
 
 [first.refused]
 The {anchor} at ({x}, {z}) has no claim: {reason}
 
 [first.shared]
-{player} built or lives here too. If you belong together, offer a friendship first: /claim add. Then take the {anchor} down and put it up again.
+{player} built or lives here too. If you belong together, offer a friendship first: /claim friend <name>. Then take the {anchor} down and put it up again.
 
 # ---------------------------------------------------------------- claims: creating, growing
 
@@ -210,7 +185,7 @@ You already own {max} claims – that is the most anyone may. Give one up first 
 This is the derelict base of {owner} – you may take it over.
 
 [eval.foreign]
-There are structures of {player} here. Registering someone else's base is not permitted. If you build together, offer a friendship first: /claim add. Then take the {anchor} down and put it up again.
+There are structures of {player} here. Registering someone else's base is not permitted. If you build together, offer a friendship first: /claim friend {player}. Then take the {anchor} down and put it up again.
 
 [eval.ok]
 Your base can be protected here.
@@ -219,7 +194,7 @@ Your base can be protected here.
 {claim} registered.
 
 [fit.note]
-Not all of your base is covered – there are structures of {players} in it or right next to it. If you build together, offer a friendship: /claim add
+Not all of your base is covered – there are structures of {players} in it or right next to it. If you build together, offer a friendship: /claim friend <name>
 
 [fit.outside]
 Not all of your base is covered. Outside and not protected: {count} of your structures.
@@ -237,7 +212,7 @@ Not protected: this stands outside {claim}, and a claim grows to {max} at most. 
 Not protected: this stands outside {claim}, which is as big as a claim gets ({max}), and you already own {count} claims – the most anyone may.
 
 [follow.blocked]
-Not protected: this stands outside {claim}, and the claim cannot grow here – another claim, the landing zone or someone else's building is too close. /claim show shows the borders.
+Not protected: this stands outside {claim}, and the claim cannot grow here – another claim, the landing zone or someone else's building is too close. /claim check shows the borders.
 
 [shrink.done]
 {claim} has shrunk with the base: now {w} x {d} m – what still stands in it, plus 5 m. Anything outside is no longer protected.
@@ -248,40 +223,13 @@ Too many structures of {player} on this claim – it cannot be taken over.
 [takeover.too_close]
 {claim} has grown too close – there is no room left to take this base over.
 
-[takeover.done]
-This base is now yours: {claim}.
-
 [takeover.notice]
 Your base {claim} was taken over by {player} because you were away for more than {days} days – together with everything you built there.
 
 # ---------------------------------------------------------------- strangers, protection
 
 [trespass.approach]
-Attention, private property: {claim}. Trespassers are removed from the server after {seconds} seconds. No building or dumping here.
-
-[trespass.inside]
-You are on {claim} without permission. Kindly leave the premises within {seconds} seconds.
-
-[trespass.countdown]
-{seconds} seconds left to leave {claim}.
-
-[trespass.kicked]
-You stayed on {claim} without permission, so the server disconnected you automatically. This is no ban: join again right away and you will be standing outside the border. Ordnung muss sein.
-
-[trespass.blocked]
-You were removed from the server for trespassing on {claim} again. Banned from the premises: {minutes} minutes.
-
-[border.kicked]
-You were just disconnected because you stayed on {claim}. Now you are standing outside.
-
-[border.title]
-Stop! This is {claim}.
-
-[border.rule]
-Only {owner} can let you in, so ask in the chat. Anyone else is disconnected after {seconds} seconds inside.
-
-[border.flares]
-The flares mark the border. No building or dumping within {m} m of it.
+This is {claim}. Looking is free, touching is VERBOTEN. So is building or dumping within {m} m.
 
 [denied.attack]
 {claim} {status}. Attacking and altering: VERBOTEN.
@@ -300,6 +248,12 @@ The flares mark the border. No building or dumping within {m} m of it.
 
 [denied.use]
 {claim} {status}. Using things: VERBOTEN.
+
+[denied.door]
+Doors here open only for friends and guests of {owner}.
+
+[door.locked_in]
+Locked in? Leave the server and join again, then you are standing outside.
 
 [denied.other]
 {claim} {status}. That is VERBOTEN here.
@@ -328,9 +282,6 @@ is private property
 [status.server]
 belongs to the server
 
-[incident.entered]
-{player} entered without permission
-
 [incident.attack]
 {player} tried to attack or alter things
 
@@ -344,7 +295,7 @@ belongs to the server
 {player} tried to take or rearrange items
 
 [incident.hazard]
-{player} tried to light, arm, weld or let out gas
+{player} tried to light, arm, weld or let out gas or liquid
 
 [incident.dig]
 {player} tried to dig
@@ -411,9 +362,9 @@ You are joining from a new address. Your PIN first, please: /claim pin <your PIN
 Something went wrong while running the command (see the server log).
 
 [help.roles]
-Friends: everything except adding or removing people – both ways, on all bases of both
-Guests: come in and open doors – nothing else
-Everyone else: stays outside. There is nothing for them to touch anyway.
+Friends: everything, on both sides
+Guests: open doors at all your bases, nothing else
+Everyone else: may look, but not touch
 
 [help.expiry]
 Protected as long as you or a friend come by at least every {days} real days. After that it is derelict, and anyone may take it over.
@@ -436,9 +387,6 @@ You are not standing on a claim.
 [need_character]
 For that you need a character in the world.
 
-[need_character_borders]
-To see borders you need a character in the world.
-
 [check.abandoned_take]
 Possible here: {message} Type /claim take.
 
@@ -447,12 +395,6 @@ Possible here: {message} Build a {anchor} here.
 
 [check.ok_size]
 Possible here – planning permission granted: your {anchor} can protect your base here, about {w} x {d} m.
-
-[show.none]
-No claims and no landing zone within {range} m.
-
-[show.some]
-Showing {count} border(s) near you for 30 seconds.
 
 [find.none]
 There are no derelict bases at the moment.
@@ -472,11 +414,32 @@ There is no {anchor} on this base any more. Build one to take it over.
 [list.nobody_online]
 Nobody else is online right now.
 
-[add.usage]
-Friend (both ways, all bases): /claim add <number>   Guest (this base only): /claim add <number> guest
+[list.offline]
+offline
 
-[add.is_owner]
-{player} owns this claim.
+[list.host]
+you are their guest
+
+[usage.friend]
+Share everything, both ways: /claim friend <number>
+
+[usage.guest]
+Only open doors: /claim guest <number>
+
+[usage.remove]
+End a friendship or a guest entry: /claim remove <number>
+
+[usage.owner]
+Hand your claim over: /claim owner <number>
+
+[usage.pin]
+Remove a player's PIN: /claim pin off <number>
+
+[resolve.which]
+Which one?
+
+[resolve.nobody]
+Nobody here is called '{text}'.
 
 [add.self]
 You are already friends with yourself. The office is happy to confirm this.
@@ -484,20 +447,20 @@ You are already friends with yourself. The office is happy to confirm this.
 [add.already]
 You and {player} are already friends.
 
-[add.done]
-{player} is now registered as {role} on {claim}.
+[guest.done]
+{player} is your guest now: may open doors at all your bases, nothing else. End it: /claim remove {player}
 
-[add.server_guest]
-Everyone is a guest on {claim} anyway – it belongs to the server.
+[guest.notify]
+{by} made you a guest: you may open doors at all their bases, nothing else.
+
+[guest.is_friend]
+{player} is your friend and may open your doors anyway. Doors only? First /claim remove {player}, then /claim guest {player}.
 
 [friends.done]
 You and {player} are friends now: each may do everything on all bases of the other except adding or removing people.
 
 [add.refit]
 {claim} now also covers {player}'s part of the base: {w} x {d} m.
-
-[add.notify]
-{by} registered you as {role} on {claim}. This applies to this claim only.
 
 [release.edge]
 What you built at the edge of a base of {player} is no longer part of it – you may take it down and take it with you.
@@ -509,46 +472,37 @@ What you built at the edge of a base of {player} is no longer part of it – you
 {player} already has an open invitation (for at most {min} more minute(s)).
 
 [invite.sent]
-Friendship offered to {player} – the offer is valid for {min} minutes. It works both ways, on all bases of both, as soon as {player} accepts with /claim yes.
+Friendship offered to {player}. Once they type /claim yes, both of you may do everything at each other's bases. Doors only? /claim guest {player}
 
 [invite.title]
 {player} offers you a friendship.
 
 [invite.rights]
-Friends may do everything on all bases of the other except adding or removing people. It works both ways and also for bases founded later. Bases of friends may touch.
+Friends may do everything at each other's bases: build, take down, use things. Only adding and removing people stays with the owner.
 
 [invite.warning]
-But: then {player} may also build and take down on all your bases. Whatever one of you builds near a base of the other becomes part of it if their own base cannot take it in. If the friendship ends, each only gets back what stands at the edge – what stands between the other's buildings stays in their base.
+So only accept if you trust {player}: it goes for your bases too.
 
 [invite.end]
-If the friendship ends on one side, it ends on both: either of you can end it at any time with /claim remove <player>.
+Either of you can end it at any time: /claim remove <name>. What you built in the middle of the other's base then stays there.
 
 [invite.answer]
 Accept: /claim yes (within {min} minutes). To decline, just do nothing.
 
+[invite.accept]
+Accept: /claim yes
+
 [yes.none]
 You have no open invitation. Invitations are valid for {min} minutes.
 
-[remove.usage]
-End a friendship or an entry, on both sides: /claim remove <number>
-
 [remove.nobody]
-You have no friends or guests and are not registered on anyone else's base.
-
-[remove.not_member]
-There is nothing to end between you and {player}: no friendship, no entry.
+You have no friends and no guests, and you are nobody's guest.
 
 [remove.done]
-You and {player} go separate ways from now on: neither of you is registered on a base of the other any more.
+You and {player} go separate ways from now on: neither of you has any rights at the other's bases any more.
 
 [remove.notify]
-{by} goes separate ways from you from now on: neither of you is registered on a base of the other any more.
-
-[parted.friendship]
-That ends the friendship – on both sides.
-
-[remove.self]
-Removing yourself is not provided for. To leave a base: /claim remove <owner>
+{by} goes separate ways from you from now on: neither of you has any rights at the other's bases any more.
 
 [name.usage]
 Usage: /claim name <name>   (max. {max} characters)
@@ -558,9 +512,6 @@ There is already a claim called '{name}'.
 
 [name.done]
 Claim renamed to '{name}'.
-
-[owner.usage]
-Hand your claim over: /claim owner <number>
 
 [owner.need_inside]
 Stand on the claim you want to hand over.
@@ -581,10 +532,10 @@ Offer sent to {player} – valid for {min} minutes. The claim is handed over onl
 {player} wants to hand {claim} over to you.
 
 [handover.text]
-You become its owner and may do everything there – whatever {old} built there becomes yours too. It counts towards your at most {max} claims. Your friends may then do everything there, friends of {old} only if they are your friends too.
+You become its owner, together with everything {old} built there. From then on your friends and guests count there, no longer those of {old}. It is one of your at most {max} claims.
 
 [handover.text_server]
-You become its owner and may do everything there – whatever belongs to the server there becomes yours too. It counts towards your at most {max} claims. Your friends may then do everything there.
+You become its owner, together with everything that belongs to the server there. From then on your friends and guests count there. It is one of your at most {max} claims.
 
 [owner.done]
 {claim} now belongs to {player} – together with everything {old} built there.
@@ -614,10 +565,10 @@ For that you need the rights on the server's claims yourself: your SteamID in Ad
 {claim} already belongs to the server.
 
 [owner.server_done]
-{claim} now belongs to the server – together with everything you built there. Everyone may come in and open doors; only admins may do anything else there.
+{claim} now belongs to the server – together with everything you built there. Everyone may open doors there; only admins may do anything else.
 
 [owner.lost_server]
-{claim} now belongs to the server: like everyone, you may now only come in and open doors there. What you built at its edge is no longer part of it – you may take it down and take it with you.
+{claim} now belongs to the server: like everyone, you may now only open doors there. What you built at its edge is no longer part of it – you may take it down and take it with you.
 
 [delete.admin_only]
 Stand on your claim and type /claim delete (only admins may name a claim).
@@ -663,15 +614,6 @@ Only the owner ({owner}) may do that.
 
 [admin.none]
 No claim and no owner '{text}' found.
-
-[resolve.empty]
-Name the player, please.
-
-[resolve.several]
-Several players are called '{text}'. Use their SteamID64 instead.
-
-[resolve.none]
-Nobody called '{text}' has ever been on this server. Use the exact name or their SteamID64.
 
 [console.only_world]
 only available inside a world.
@@ -743,9 +685,6 @@ Verboten could not read the claims of this save. All claims are OFF. See the log
 [host.console_failed]
 Verboten: the 'claim' console command could not be registered (game update?).
 
-[guide.next]
-Your first {anchor} protects your base, after that everything else via: /claim help
-
 [help.window_title]
 Verboten – house rules
 
@@ -753,20 +692,19 @@ Verboten – house rules
 {claim} – {w} x {d} m – you: {role}
 
 [help.yours_none]
-You do not own any property yet.
+None yet. Build an {anchor}, and your base is protected.
 
 [help.guests]
 Guests: {guests}
 
 [help.friends]
-Your friends (both ways, on all bases): {friends}
+Your friends: {friends}
 
 [help.map_legend]
-{yours}. your base  # your buildings{end}   {white}X you  • your guests{end}
-{friends}• . # your friends{end}   {others}• . # everyone else{end}
+{yours}yours{end}   {friends}friends{end}   {white}guests{end}   {others}strangers{end}
 
 [help.map_scale]
-North at the top · 1 character = 1 frame ({m} m)
+. claim  # building  • player  X you  (1 character = {m} m)
 
 [help.slogan]
 Trust is good, Verboten is better.
@@ -781,14 +719,9 @@ Who may do what
 Size
 
 [help.size]
-A claim covers everything you and your friends built around your {anchor}, plus 5 m, and grows with your base as you build on – up to {max}. Take something down, and it shrinks again a minute later.
-<b>More room:</b> build another {anchor} at its edge – a second claim then starts right next to it (at most {count} per player).
-
-[help.not_permitted]
-<b>Not permitted:</b> within {landing} m of the landing zone or closer than {gap} m to another base – except your own and those of friends: they may touch.
-
-[help.moving]
-<b>Moving the {anchor}:</b> build the new one on your claim first, only then take the old one down.
+A claim covers what you and your friends built around your {anchor}, plus 5 m. It grows with your base, up to {max}.
+<b>More room:</b> build another {anchor} at its edge (at most {count} claims per player).
+<b>Not possible:</b> less than {landing} m from the landing zone or {gap} m from a stranger's base.
 
 [help.h_expiry]
 Expiry
@@ -796,31 +729,27 @@ Expiry
 [help.h_commands]
 Commands
 
-[help.cmd_look]
-/claim help [1–3] – these windows
-/claim check – may I build my base here?
-/claim show – shows nearby borders for 30 seconds
+[help.commands]
+/claim check – may I build here?
+/claim guest <name> – may open your doors
+/claim friend <name> – may do everything, both ways
+/claim remove <name> – ends it again
+Part of the name is enough.
+
+[help.h_more]
+More commands
+
+[help.more]
+/claim yes – accept an offer
+/claim name <name> – name your claim
+/claim owner <name> – hand it over
+/claim delete – give it up
 /claim find – the nearest derelict base
-/claim info – details of the claim you are standing on
+/claim take – make it yours
+/claim pin <code> – so nobody can pose as you
 
-[help.cmd_people]
-/claim add – lists who is online, with numbers
-/claim add <player> – offer a friendship (both ways, on all bases)
-/claim add <player> guest – register a guest on this base
-/claim yes – accept an invitation
-/claim remove <player> – end a friendship or an entry, on both sides
-/claim name <name> – give your claim a name
-
-[help.cmd_owning]
-/claim owner <player> – hand your claim over with its buildings (they have to agree)
-/claim delete – give your claim up
-/claim take – take over a derelict base
-
-[help.cmd_pin]
-/claim pin <code> – optional: keeps your bases yours, even against fake identities
-
-[help.cmd_admin]
-<b>Admin:</b> /claim list · info · delete · owner server · pin off <player> · status
+[help.admin]
+<b>Admin:</b> /claim list · info · delete <name> · owner server · pin off <name>
 
 [role_short.owner]
 owner
@@ -837,22 +766,11 @@ visitor
 [role_short.admin]
 admin
 
-[verdict.no]
-not possible – {reason}
-
 [check.no]
 Not possible here: {reason}
 
 [help.next]
-Page {page} of {pages} – next: /claim help {next}
-
-[help.first]
-Page {page} of {pages} – back to the start: /claim help
+Rules and more: /claim help 2
 
 [welcome_back_limit]
 Welcome back! {claim} stays derelict for now: you own {max} other claims meanwhile. Give one up (/claim delete) and it is protected again – unless someone has taken it over by then.
-
-[join.blocked_window]
-Betreten VERBOTEN – the server too, for now.
-
-You were removed three times for entering other players' bases without their owner's permission. That is why you are locked out for {minutes} minute(s). After that you can join again – and please enter other players' bases only when invited.

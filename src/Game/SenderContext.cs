@@ -46,7 +46,7 @@ namespace Verboten.Game
             && Hooks.IsInstalled(TargetConnected)
             && Hooks.IsInstalled(TargetVerify);
 
-        private const float SignOffDelay = 2f;
+        private const float CloseDelay = 0.5f, SignOffDelay = 2f;
         private const string TargetReceive = "NetworkManager.ReceiveEvents";
         private const string TargetConnected = "NetworkManager.PlayerConnected";
         private const string TargetVerify = "NetworkServer.VerifyConnection";
@@ -106,14 +106,18 @@ namespace Verboten.Game
 
         public static Human CharacterOf(ulong steamId)
         {
-            Human fallback = null;
+            Human best = null;
+            int bestRank = -1;
             foreach (var h in Human.AllHumans)
             {
                 if (h == null || Identity.SteamIdOf(h) != steamId) continue;
-                if (h.OrganBrain != null) return h;
-                fallback = fallback ?? h;
+                int rank = Identity.IsBody(h) ? 0 : 3;
+                if (h.OrganBrain != null) rank += h.OrganBrain.ClientId == steamId ? 2 : 1;
+                if (rank <= bestRank) continue;
+                best = h;
+                bestRank = rank;
             }
-            return fallback;
+            return best;
         }
 
         public static void Reset()
@@ -219,9 +223,12 @@ namespace Verboten.Game
 
         private static void ClientGonePrefix(long __0)
         {
+            bool open = Observed.TryGetValue(__0, out var method);
             ConnectionGonePrefix(__0);
             var client = Client.Find(__0);
             if (client == null || client.IsHost || __0 == 0 || client.handshake == HandshakeType.Disconnecting) return;
+            if (open && method == ConnectionMethod.RocketNet)
+                Later(CloseDelay, () => { if (!Observed.ContainsKey(__0)) NetworkManager.CloseConnectionServer(__0, method); });
             Later(SignOffDelay, () => SignOff(client));
         }
 
@@ -313,11 +320,6 @@ namespace Verboten.Game
             {
                 forPlayer = L.T("join.host_id");
                 return "uses the host's SteamID";
-            }
-            if (Trespass.IsBlocked(msg.ClientId, out int minutes))
-            {
-                forPlayer = L.T("join.blocked_window", ("minutes", minutes));
-                return $"blocked for trespassing ({minutes} min left)";
             }
             foreach (var other in NetworkBase.Clients)
                 if (other != null && other.ClientId == msg.ClientId && other.connectionId != sender)

@@ -250,17 +250,6 @@ namespace Verboten.Tests
             Assert.Null(ClaimIndex.Empty.FirstBlockingNear(0, 0, 10, Make.Stranger, Permission.Build));
         }
 
-        [Fact]
-        public void FirstBlockingNear_PassesOverWhatIsExcepted()
-        {
-            Claim a = Make.Claim(0, 0, 5), b = Make.Claim(15, 0, 5, owner: Make.Friend);
-            var index = new ClaimIndex(new[] { a, b }, 1);
-            Assert.Same(b, index.FirstBlockingNear(7.5f, 0, 5, Make.Stranger, Permission.Entry, c => c == a));
-            Assert.Same(a, index.FirstBlockingNear(7.5f, 0, 5, Make.Stranger, Permission.Entry, c => c == b));
-            Assert.Null(index.FirstBlockingNear(7.5f, 0, 5, Make.Stranger, Permission.Entry, c => true));
-            Assert.Null(index.FirstBlockingNear(0, 0, 0, Make.Stranger, Permission.Entry, c => c == a));
-        }
-
         [Theory]
         [InlineData(0, 0)]
         [InlineData(-1000, -1000)]
@@ -440,9 +429,9 @@ namespace Verboten.Tests
             Assert.Equal(Role.Guest, store.Index.Claims[0].Members[0].Role);
             Assert.Equal(Role.Guest, store.Index.Claims[0].RoleOf(Make.Guest));
             Assert.Equal(Role.Friend, store.Index.Claims[0].RoleOf(Make.Friend));
-            Assert.Single(store.FriendsForSave());
+            Assert.Single(store.Friends.ToList());
             store.Clear();
-            Assert.Empty(store.FriendsForSave());
+            Assert.Empty(store.Friends.ToList());
         }
     }
 

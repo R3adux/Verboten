@@ -58,6 +58,7 @@ namespace Verboten.Tests
             { "Assets.Scripts.Objects.Items.RoadFlare", "OnAtmosphericTick", new string[0] },
             { "Assets.Scripts.Objects.Items.Ice", "get_CanMelt", new string[0] },
             { "Assets.Scripts.Objects.Items.Jetpack", "OnAtmosphericTick", new string[0] },
+            { "Assets.Scripts.Objects.Entities.Human", "DropHeldItems", new string[0] },
             { "Assets.Scripts.RoomController", "GetRoom", new[] { "Vector3" } },
             { "Objects.Electrical.MicrowavePylon", "InteractWith", new[] { "Interactable", "Interaction", "Boolean" } },
             { "DeliveryPayload", "OnDeploy", new string[0] },
@@ -211,6 +212,11 @@ namespace Verboten.Tests
         [InlineData("Networks.INetworkedStructure")]
         [InlineData("Assets.Scripts.Objects.Electrical.FixedBeacon")]
         [InlineData("Assets.Scripts.Objects.Items.RoadFlare")]
+        [InlineData("Assets.Scripts.Objects.Items.DisposableCardboardBox")]
+        [InlineData("Assets.Scripts.Objects.Items.SanitationStack")]
+        [InlineData("Assets.Scripts.Objects.Items.LiquidVacuum")]
+        [InlineData("Assets.Scripts.Objects.Clothing.SuitBase")]
+        [InlineData("Injector")]
         [InlineData("IPayloadMount")]
         [InlineData("Objects.Rockets.LaunchMount")]
         [InlineData("Objects.Rockets.Log.RocketEvents.RocketLandAbortedEvent")]

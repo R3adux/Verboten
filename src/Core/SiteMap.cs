@@ -16,7 +16,6 @@ namespace Verboten.Core
 
         private const float CellWidth = 0.75f, LineHeight = 0.19f;
         private const float Indent = 9.5f;
-        private const int ColourStack = 16;
 
         public const float Cell = 2f;
 
@@ -53,11 +52,9 @@ namespace Verboten.Core
             if (claims != null)
                 foreach (var c in claims)
                     if (c != null) all.Add(c);
-            var guests = new HashSet<ulong>();
+            var guests = new HashSet<ulong>(friends.GuestsOf(me));
             foreach (var c in all)
-                if (c.OwnerId == me)
-                    foreach (var m in c.Members)
-                        if (m != null) guests.Add(m.SteamId);
+                if (c.OwnerId == me) guests.UnionWith(c.GuestIds());
 
             var map = new Mark[Size, Size];
             int ci = CellOf(x), cj = CellOf(z);
@@ -123,7 +120,6 @@ namespace Verboten.Core
               .Append("><indent=").Append(Em(Indent + CellWidth * ((Size - n) / 2 + margin))).Append('>');
             sb.Append(' ', half - margin).Append("<b>N</b>");
             string open = null;
-            int opened = 0;
             for (int row = 0; row < n; row++)
             {
                 sb.Append('\n');
@@ -138,12 +134,10 @@ namespace Verboten.Core
                     {
                         sb.Append('<').Append(colour).Append('>');
                         open = colour;
-                        opened++;
                     }
                     sb.Append(Symbol(m.What));
                 }
             }
-            for (int k = Math.Min(opened, ColourStack - 1); k > 0; k--) sb.Append("</color>");
             sb.Append("</indent></line-height></mspace>");
             return sb.ToString();
         }

@@ -5,6 +5,7 @@ using Assets.Scripts.Inventory;
 using Assets.Scripts.Networking;
 using HarmonyLib;
 using Util.Commands;
+using Verboten.Core;
 
 namespace Verboten.Game
 {
@@ -14,7 +15,7 @@ namespace Verboten.Game
         {
             try
             {
-                CommandLine.AddCommand(Commands.Word, new ClaimConsoleCommand());
+                CommandLine.AddCommand(ChatWords.Command, new ClaimConsoleCommand());
             }
             catch (Exception ex)
             {
@@ -31,8 +32,9 @@ namespace Verboten.Game
         {
             try
             {
-                if (NetworkManager.IsClient || !Commands.IsChatCommand(__0)) return true;
-                Commands.Execute(Actor.Local(), Commands.ArgsFromChat(__0));
+                var args = NetworkManager.IsClient ? null : ChatWords.ArgsOf(__0);
+                if (args == null) return true;
+                Commands.Execute(Actor.Local(), args);
                 return false;
             }
             catch (Exception ex)
@@ -46,7 +48,7 @@ namespace Verboten.Game
     public sealed class ClaimConsoleCommand : CommandBase
     {
         public override string HelpText => "Verboten base claims. Use 'claim help'.";
-        public override string[] Arguments => new[] { "help | check | show | find | info [claim] | add <player> [guest] | yes | remove <player> | name <name> | owner <player> | delete [claim] | take | pin off <player> | list | status" };
+        public override string[] Arguments => new[] { "help | check | friend [player] | guest [player] | remove [player] | yes | name <name> | owner [player] | delete [claim] | find | take | info [claim] | pin off <player> | list | status" };
         public override bool IsLaunchCmd => false;
 
         public override string Execute(string[] args)

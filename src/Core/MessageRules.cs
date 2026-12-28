@@ -46,15 +46,17 @@ namespace Verboten.Core
 
         public static readonly Rule ContainerClick = new Rule { Needs = Permission.Containers };
 
-        public static readonly Rule DoorUse = new Rule { Needs = Permission.Doors };
+        public static readonly Rule DoorUse = new Rule { Needs = Permission.Doors, Denied = "door" };
 
-        public static readonly Rule GetUp = new Rule { Needs = Permission.None };
+        public static readonly Rule OwnSeat = new Rule { Needs = Permission.None };
 
         public static bool ClickMovesItems(bool onSlot, bool handEmpty, bool slotEmpty, bool slotHoldsOwnBody, bool onItem)
         {
             if (onSlot) return !slotHoldsOwnBody && !(handEmpty && slotEmpty);
             return onItem;
         }
+
+        public static bool SplitFalls(int amount, int? hand, int? otherHand) => amount > (hand ?? otherHand ?? 0);
 
         public static readonly Rule LikeDropping = new Rule
         {

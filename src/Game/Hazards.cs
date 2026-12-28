@@ -19,6 +19,26 @@ namespace Verboten.Game
             Hooks.Add(Hooks.Kind.Protection, "A jetpack lets no propellant out where its wearer may not drop anything",
                 "Jetpack.OnAtmosphericTick", () => AccessTools.Method(typeof(Jetpack), nameof(Jetpack.OnAtmosphericTick)),
                 typeof(Hazards), prefix: nameof(JetpackTickPrefix));
+            Hooks.Add(Hooks.Kind.Protection, "Those who may not drop anything there keep what they hold when they pass out",
+                "Human.DropHeldItems", () => AccessTools.Method(typeof(Human), nameof(Human.DropHeldItems)),
+                typeof(Hazards), prefix: nameof(DropHeldPrefix));
+        }
+
+        private static bool DropHeldPrefix(Human __instance)
+        {
+            try
+            {
+                if (!_barred.Contains(__instance.ReferenceId)) return true;
+                ulong id = Identity.SteamIdOf(__instance);
+                foreach (var thing in World.Dragged(__instance))
+                    if (thing is Human || Plugin.Store.Index.FirstBlockingNear(thing.Position.x, thing.Position.z, 0f, id, Permission.Containers) == null)
+                        OnServer.MoveToWorld(thing);
+                return false;
+            }
+            catch
+            {
+                return true;
+            }
         }
 
         private static bool JetpackTickPrefix(Jetpack __instance)
@@ -59,7 +79,7 @@ namespace Verboten.Game
             var barred = new HashSet<long>();
             foreach (var human in Human.AllHumans)
             {
-                if (human == null || human.BeingDestroyed || human.State == EntityState.Dead || human.State == EntityState.Decay) continue;
+                if (human == null || human.BeingDestroyed) continue;
                 ulong id = Identity.SteamIdOf(human);
                 if (!Identity.IsValidSteamId(id) || IsFree(id)) continue;
                 ulong rights = Pins.IsLocked(id) ? 0 : id;
@@ -69,7 +89,7 @@ namespace Verboten.Game
                 var claim = index.FirstBlockingNear(p.x, p.z, ClaimGeometry.Zone, rights, Permission.Containers);
                 if (claim == null) continue;
                 barred.Add(human.ReferenceId);
-                CloseCanisters(human, id, claim, 0);
+                if (!Identity.IsBody(human)) CloseCanisters(human, id, claim, 0);
             }
             _barred = barred;
         }

@@ -10,7 +10,7 @@ namespace Verboten
     {
         public const string Guid = "verboten.stationeers";
         public const string Name = "Verboten";
-        public const string Version = "1.0.3";
+        public const string Version = "1.1.0";
 
         internal static ManualLogSource Log;
         internal static Settings Settings;
@@ -22,6 +22,12 @@ namespace Verboten
         private void Awake()
         {
             Log = Logger;
+            if (Harmony.HasAnyPatches(Guid))
+            {
+                Log.LogWarning($"{Name} is on this server twice. This copy ({Version}) stays off, remove one of them.");
+                enabled = false;
+                return;
+            }
             Settings = new Settings(Config);
             Game.L.Load();
 

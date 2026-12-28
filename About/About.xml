@@ -2,7 +2,7 @@
 <ModMetadata xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
     <Name>Verboten - Base Claims &amp; Anti-Griefing (server-only)</Name>
     <Author>Readux</Author>
-    <Version>1.0.3</Version>
+    <Version>1.1.0</Version>
     <Description><![CDATA[[h1]Build an autolathe. Your base is protected.[/h1]
 Base claims and anti-griefing for multiplayer. Only the host or dedicated server needs it, players join with a plain game.
 
@@ -13,10 +13,9 @@ Strangers can stare at your base all day. Touching it is verboten. And no, a hac
 [*]Your autolathe claims everything you and your friends built around it, plus 5 m, from bedrock to sky. The claim grows and shrinks with your base, up to 50 x 50 m. If that's not enough, put another autolathe at the edge. You get 3 claims and they can touch.
 [img]https://raw.githubusercontent.com/R3adux/Verboten/main/docs/workshop/fackeln.gif[/img]
 [*]Friends can do everything you can, on your bases and theirs. Only adding or removing people stays with the owner. If one of you ends the friendship, it ends for both.
-[*]Guests can come in and open doors. That's it.
-[*]Strangers get stopped at the border and told whose base it is. If they walk in anyway, they've got 15 seconds before the server throws them out. They can come right back and stand outside then. Third time, they get a 30 minute timeout.
-[img]https://raw.githubusercontent.com/R3adux/Verboten/main/docs/workshop/rauswurf.gif[/img]
-[*]Inside your claim strangers can't build, tear down, open crates, use machines, dig, touch your animals or shoot. Junk they throw over the fence lands back at their feet and you get told who tried what.
+[*]Guests can open the doors at all your bases. That's it.
+[*]Strangers can walk in and look around as long as they like, but doors stay shut for them. Flares at the border and a line in the chat tell them whose base it is. If someone gets locked in, they leave the server, join again and stand outside.
+[*]Inside your claim strangers can't build, tear down, open crates, use machines, dig, touch your animals or shoot. They can't drag you out of bed or take your suit while you're asleep either. Junk they throw over the fence lands back at their feet and you get told who tried what.
 [img]https://raw.githubusercontent.com/R3adux/Verboten/main/docs/workshop/granate.gif[/img]
 [*]Fire and gas are off limits too. Strangers and guests can't light flares, weld, arm grenades, use extinguishers or open tanks in your base, and their jetpacks let no gas out. Anything else they bring gets switched off, except suit, helmet, lights, tablet and tools.
 [*]Explosions don't hurt your claim, no matter who blew what up. Only your own machines going boom inside your base can still wreck it.
@@ -26,15 +25,14 @@ Strangers can stare at your base all day. Touching it is verboten. And no, a hac
 [/olist]
 
 [img]https://raw.githubusercontent.com/R3adux/Verboten/main/docs/workshop/befehle.png[/img]
-[code]/claim help                 your base, a map, the rules
-/claim check                can I build here?
-/claim show                 flares on the borders for 30 s
-/claim add                  who's online? the numbers work as names
-/claim add <player>         offer a friendship
-/claim add <player> guest   add a guest
-/claim yes                  accept
-/claim remove <player>      end a friendship or guest entry
-/claim pin <code>           IP servers: keeps your bases yours[/code]
+[code]/claim help            your base, a map, the rules
+/claim check           can I build here? shows the borders too
+/claim guest <name>    may open your doors
+/claim friend <name>   may do everything, both ways
+/claim yes             accept a friendship
+/claim remove <name>   ends it again
+/claim pin <code>      IP servers: keeps your bases yours[/code]
+Part of the name is enough and typos are fine. Without a name you get whoever is standing next to you.
 
 [img]https://raw.githubusercontent.com/R3adux/Verboten/main/docs/workshop/hilfe.png[/img]
 
@@ -50,11 +48,10 @@ Settings in BepInEx/config/verboten.stationeers.cfg:
 [tr][td]Language[/td][td]English[/td][td]English or Deutsch[/td][/tr]
 [tr][td]ClaimsPerPlayer[/td][td]3[/td][td]claims per player[/td][/tr]
 [tr][td]ClaimExpiryDays[/td][td]7[/td][td]server days until an unattended base turns derelict[/td][/tr]
-[tr][td]KickAfterSeconds[/td][td]15[/td][td]how long strangers may stay inside, 2 to 60[/td][/tr]
 [tr][td]BuildingInLandingZone[/td][td]true[/td][td]false: only admins build at the landing zone[/td][/tr]
 [tr][td]AdminSteamIds[/td][td]empty[/td][td]more admins, the host always is one. Over IP they need a PIN first[/td][/tr]
 [/table]
-Admins can rename, delete, hand over and list all bases and reset PINs. On dedicated servers everyone joins over IP, so do it in this order: join, set a PIN with /claim pin, then put your SteamID into AdminSteamIds and restart. Pick a long one, it's all that keeps others from being you. /claim owner server gives a base to the server. Anyone can visit it and open doors, only admins can change it, and it never turns derelict.
+Admins can rename, delete, hand over and list all bases and reset PINs. On dedicated servers everyone joins over IP, so do it in this order: join, set a PIN with /claim pin, then put your SteamID into AdminSteamIds and restart. Pick a long one, it's all that keeps others from being you. /claim owner server gives a base to the server. Anyone can visit it and open doors, only admins can change it, and it never turns derelict. If someone just gets on everybody's nerves, use kick or ban in the server console. That works over IP too.
 
 [img]https://raw.githubusercontent.com/R3adux/Verboten/main/docs/workshop/gut-zu-wissen.png[/img]
 [list]
@@ -70,13 +67,18 @@ Admins can rename, delete, hand over and list all bases and reset PINs. On dedic
 Bugs go in the comments, ideally with BepInEx/LogOutput.log.
 [i]Deutsch: Mit Language = Deutsch in der Konfigurationsdatei sind alle Texte im Spiel auf Deutsch.[/i]
 ]]></Description>
-    <ChangeLog><![CDATA[Already got a world? Every autolathe standing there gets its claim on the first start, nobody has to rebuild anything. The owners get a window about it when they join. And nobody can claim someone else's base before they do, even without an autolathe.
-Worlds that already have claims stay exactly as they are.
-Strangers now get a window at the border instead of just a line in the chat, and they see the seconds counting down while they're inside. Whoever gets thrown out is told that it's no ban and they can come right back.
-New players read what an autolathe does for them before they read what's forbidden.
-/claim add without a name lists who's online with numbers, so /claim add 2 is enough. /claim remove and /claim owner do the same.
-Flying past a base with a gas jetpack doesn't count as playing with fire anymore.
-If your PIN is missing you get told so, and an autolathe you build in the meantime gets its claim as soon as you enter it.]]></ChangeLog>
+    <ChangeLog><![CDATA[Nobody gets thrown out anymore. Strangers can walk in and look around as long as they like, but doors stay shut for them and touching is still verboten. The setting KickAfterSeconds is gone.
+If you get locked in somewhere, leave the server and join again, then you're standing outside.
+Adding people got a lot easier. /claim guest <name> lets someone open your doors, /claim friend <name> shares everything both ways. Part of the name is enough, typos are fine, and without a name you get whoever is standing next to you. /claim add still works.
+New guests can open the doors at all your bases, not just the one you were standing on. The ones you already had stay as they are.
+A friendship offer now shows up in the chat too, and offering one back counts as a yes.
+Strangers can't drag you around or take your suit anymore while you're asleep or unconscious in a protected base.
+You can't dump things in someone else's base anymore by unpacking a box, splitting a stack or swapping with your hands full. Liquid vacuums stay off there too.
+/claim help has two pages instead of three, with the commands on the first one. /claim check shows the borders too.
+kick and ban in the server console now close the connection over IP as well.
+If the mod is installed twice, only one copy runs, and the log tells you which one.
+Right after a respawn the mod no longer mistakes your old body for you.
+Players don't get red error lines in the chat anymore when a base turns derelict.]]></ChangeLog>
     <WorkshopHandle>3860511422</WorkshopHandle>
     <Tags />
     <Dependencies />

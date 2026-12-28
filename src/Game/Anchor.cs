@@ -51,7 +51,7 @@ namespace Verboten.Game
                 var p = __instance.Position;
                 ClaimActions.FollowBase(builder, p);
                 ForCommunity(__instance, builder, p);
-                BuildGuide.OnBuilt(builder, name, p);
+                BuildGuide.OnBuilt(builder, p);
             }
             catch (Exception ex)
             {
@@ -81,13 +81,12 @@ namespace Verboten.Game
                 if (result == null) { Notify.Chat(builder, L.T("eval.limit", ("max", ClaimActions.MaxClaims))); return; }
                 Plugin.Log.LogInfo($"{AnchorName} built by {name} ({builder}): {result.Message}");
                 Notify.Popup(builder, Texts.Refused(result.Message, result.Hint));
-                BorderDisplay.ShowNear(builder, BorderDisplay.Duration);
+                BorderDisplay.ShowNear(builder);
                 return;
             }
             Plugin.Log.LogInfo($"{AnchorName} built by {name} ({builder}): {result.Message}");
-            Notify.Popup(builder, result.TookOver ? Texts.TakenOver(result.Claim) : Texts.Created(result.Claim, result.Note, Texts.PinTipFor(builder)));
-            BorderDisplay.ShowNewClaim(builder, result.Claim);
-            BuildGuide.MarkShown(builder);
+            Notify.Popup(builder, Texts.Created(result, Texts.PinTipFor(builder)));
+            BorderDisplay.ShowClaim(builder, result.Claim);
         }
 
         private static readonly Dictionary<ulong, List<long>> WaitingForPin = new Dictionary<ulong, List<long>>();

@@ -18,7 +18,7 @@ namespace Verboten.Tests
             return dir.FullName;
         }
 
-        private static Dictionary<string, string> Load(string code) =>
+        internal static Dictionary<string, string> Load(string code) =>
             LangTable.Parse(File.ReadAllText(Path.Combine(RepoRoot(), "src", "Lang", code + ".txt")));
 
         [Fact]
@@ -61,6 +61,55 @@ namespace Verboten.Tests
             Assert.True(unused.Count == 0, "Texts nothing asks for: " + string.Join(", ", unused));
         }
 
+        [Fact]
+        public void EveryCall_GivesExactlyTheValuesItsTextNeeds()
+        {
+            var en = Load("en");
+            var wrong = new List<string>();
+            int calls = 0;
+            foreach (var file in Directory.GetFiles(Path.Combine(RepoRoot(), "src"), "*.cs", SearchOption.AllDirectories))
+            {
+                string code = File.ReadAllText(file);
+                foreach (Match m in Regex.Matches(code, "\\b(?:T|Remark)\\((?=[^)]*\")"))
+                {
+                    var args = Arguments(code, m.Index + m.Length);
+                    var values = args.Skip(1).Select(a => Regex.Match(a, "^\\(\"(\\w+)\"")).ToList();
+                    if (args[0].Contains("+") || values.Any(v => !v.Success)) continue;
+                    foreach (Match key in Regex.Matches(args[0], "\"([a-z0-9_.\\-]+)\""))
+                    {
+                        if (!en.TryGetValue(key.Groups[1].Value, out string text)) continue;
+                        calls++;
+                        if (!LangTable.PlaceholdersOf(text).SetEquals(values.Select(v => v.Groups[1].Value)))
+                            wrong.Add($"[{key.Groups[1].Value}] in {Path.GetFileName(file)}");
+                    }
+                }
+            }
+            Assert.True(calls > 100, $"Only {calls} calls found");
+            Assert.True(wrong.Count == 0, "Values and placeholders differ: " + string.Join(", ", wrong));
+        }
+
+        private static List<string> Arguments(string code, int start)
+        {
+            var args = new List<string>();
+            int depth = 0;
+            bool quoted = false;
+            for (int i = start, from = start; i < code.Length; i++)
+            {
+                char c = code[i];
+                if (c == '"' && code[i - 1] != '\\') quoted = !quoted;
+                if (quoted) continue;
+                if ((c == ',' || c == ')') && depth == 0)
+                {
+                    args.Add(code.Substring(from, i - from).Trim());
+                    from = i + 1;
+                    if (c == ')') break;
+                }
+                else if (c == '(' || c == '[' || c == '{') depth++;
+                else if (c == ')' || c == ']' || c == '}') depth--;
+            }
+            return args;
+        }
+
         private static SortedSet<string> UsedKeys(bool anyLiteral = false)
         {
             var used = new SortedSet<string>();
@@ -72,8 +121,24 @@ namespace Verboten.Tests
             foreach (var r in new[] { "owner", "friend", "guest", "none" }) { used.Add("role." + r); used.Add("role_short." + r); }
             foreach (var w in new[] { "attack", "drop", "build", "take", "dig", "use", "other", "link", "land", "hazard" }) { used.Add("denied." + w); used.Add("incident." + w); }
             used.Add("denied.delivery");
+            foreach (var u in new[] { "friend", "guest", "remove", "owner", "pin" }) used.Add("usage." + u);
             foreach (var k in new[] { "problem.landing", "problem.gap" }) used.Add(k);
             return used;
+        }
+
+        [Theory]
+        [InlineData("en")]
+        [InlineData("de")]
+        public void SecondHelpPage_FitsOneWindow_ForAdminsToo(string code)
+        {
+            var texts = Load(code);
+            string page = "<size=90%><align=left><align=center><size=115%><b><#F54>" + texts["help.window_title"] + "</color></b></size></align>\n";
+            foreach (var heading in new[] { "help.h_roles", "help.h_size", "help.h_expiry", "help.h_more" }) page += "<#FA2><b>" + texts[heading] + "</b></color>\n";
+            foreach (var body in new[] { "help.roles", "help.size", "help.expiry", "help.more", "help.admin" }) page += texts[body] + "\n";
+            page += "<align=center><i><#FA2>" + texts["help.slogan"] + "</color></i></align></align></size>";
+            page = LangTable.Format(page, ("anchor", "autolathe"), ("max", "50 x 50 m"), ("count", 3), ("landing", 40), ("gap", 10), ("days", 7));
+            page = Regex.Replace(page, "/claim [a-z]+(?: <[^<>]+>)?", m => "<#7DF>" + m.Value + "</color>");
+            Assert.True(WindowParts.Bytes(page) <= WindowParts.MaxBytes, $"{WindowParts.Bytes(page)} bytes");
         }
 
         [Fact]

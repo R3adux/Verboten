@@ -175,7 +175,7 @@ namespace Verboten.Game
                 }
                 if ((info.Rule.Cheat == MessageRules.Cheat.VanillaCheat || info.IsAuthoring(__instance)) && !World.IsCreative)
                 {
-                    Notify.Chat(actor, Texts.CheatsDisabled);
+                    Notify.Chat(actor, L.T("cheats.disabled"));
                     Plugin.Log.LogInfo($"Blocked cheat {info.Name} from {Identity.NameOf(client)} ({actor}).");
                     return false;
                 }
@@ -251,8 +251,10 @@ namespace Verboten.Game
                     if (part == null) return null;
                     var pressedRule = Pressed(target, part, part.State == 0 ? 1 : 0, actorHuman);
                     if (pressedRule != null) return pressedRule;
-                    if (GetsUp(part, actor)) return MessageRules.GetUp;
-                    return ClickMovesItems(target, part, Thing.Find(m.SourceId), m.SourceSlotId, actor) ? MessageRules.ContainerClick : null;
+                    if (GetsUp(part, actor) || BoardsAgain(target, part, actor)) return MessageRules.OwnSeat;
+                    var hand = SlotOf(Thing.Find(m.SourceId), m.SourceSlotId);
+                    if (Drops.ByClick(target, part, hand)) return MessageRules.LikeDropping;
+                    return ClickMovesItems(target, part, hand, actor) ? MessageRules.ContainerClick : null;
                 }
                 var pressed = Thing.Find(m.SourceId);
                 return Pressed(pressed, PartOf(pressed, m.InteractionId), m.State, actorHuman);
@@ -264,22 +266,30 @@ namespace Verboten.Game
             }
             if (msg is AttackWithMessage a)
             {
-                var attacker = Thing.Find(a.AttackParentId);
-                var tool = attacker?.Slots != null && a.ActiveHandSlotId < attacker.Slots.Count ? attacker.Slots[a.ActiveHandSlotId].Get() : null;
-                if (tool is IWelder && Thing.Find(a.TargetId) is Ice) return MessageRules.Hazard;
-                return tool is WeldingTorch ? MessageRules.Weld : null;
+                var user = Thing.Find(a.AttackParentId);
+                var tool = SlotOf(user, a.ActiveHandSlotId)?.Get();
+                var target = Thing.Find(a.TargetId) as DynamicThing;
+                if (tool is IWelder && target is Ice) return MessageRules.Hazard;
+                if (tool is WeldingTorch) return MessageRules.Weld;
+                bool carried = actorHuman != null && target != null && !(target is Human) && target.RootParentHuman == actorHuman;
+                return carried && Drops.ByTool(target, tool, SlotOf(user, a.OffHandSlotId)) ? MessageRules.LikeDropping : null;
             }
             if (msg is RequestUseItemToServer u)
             {
                 var parent = Thing.Find(u.ParentReferenceId);
-                var item = parent?.Slots != null && u.ActiveHandSlotId < parent.Slots.Count ? parent.Slots[u.ActiveHandSlotId].Get() : null;
+                var item = SlotOf(parent, u.ActiveHandSlotId)?.Get();
                 if (item == null) return null;
                 if (IsHazard(item)) return MessageRules.Hazard;
                 bool ownHand = actorHuman != null && parent == actorHuman;
-                return ownHand && IsSelfUse(item) ? null : MessageRules.LikeDropping;
+                return ownHand && IsSelfUse(item) && !Drops.ByUse(item, actorHuman) ? null : MessageRules.LikeDropping;
             }
-            return null;
+            if (msg is SwapSlotsMessage s) return Drops.BySwap(s) ? MessageRules.LikeDropping : null;
+            if (msg is MoveToSlotMessage t) return Drops.ByMove(t) ? MessageRules.LikeDropping : null;
+            return msg is DestroyThingRequest ? MessageRules.LikeDropping : null;
         }
+
+        internal static Slot SlotOf(Thing thing, int index) =>
+            thing?.Slots != null && index >= 0 && index < thing.Slots.Count ? thing.Slots[index] : null;
 
         private static Interactable PartOf(Thing thing, int index) =>
             thing?.Interactables != null && index >= 0 && index < thing.Interactables.Count ? thing.Interactables[index] : null;
@@ -323,7 +333,7 @@ namespace Verboten.Game
             if (thing is StackableLight || thing is Dynamite || thing is Assets.Scripts.Objects.Weapons.Grenade || thing is WeldingTorch ||
                 thing is global::Objects.Items.PneumaticMiningDrill || thing is DynamicScrubber || thing is DynamicAirConditioner)
                 return InteractableType.OnOff;
-            if (thing is ItemExplosive || thing is FireExtinguisher) return InteractableType.Activate;
+            if (thing is ItemExplosive || thing is FireExtinguisher || thing is LiquidVacuum) return InteractableType.Activate;
             return null;
         }
 
@@ -336,12 +346,11 @@ namespace Verboten.Game
         private static bool IsSelfUse(DynamicThing item) =>
             item is Food || item is FoodContainer || item is HydrationBase || item is Egg || item is Plant || item is HealthPill ||
             item is StunPill || item is HandSanitizer || item is SanitationPacket || item is SanitationStack || item is DuctTape ||
-            item is HemDroidRepairKit;
+            item is HemDroidRepairKit || item is global::Injector;
 
-        private static bool ClickMovesItems(Thing target, Interactable part, Thing source, int sourceSlot, ulong actor)
+        private static bool ClickMovesItems(Thing target, Interactable part, Slot hand, ulong actor)
         {
             var slot = part.Slot;
-            var hand = source?.Slots != null && sourceSlot >= 0 && sourceSlot < source.Slots.Count ? source.Slots[sourceSlot] : null;
             var inSlot = slot?.Get();
             bool onItem = target is DynamicThing && !(target is Human);
             return MessageRules.ClickMovesItems(slot != null, hand?.Get() == null, inSlot == null, GetsUp(part, actor), onItem);
@@ -349,6 +358,9 @@ namespace Verboten.Game
 
         private static bool GetsUp(Interactable part, ulong actor) =>
             part.Slot?.Get() is Human sitting && actor != 0 && Identity.SteamIdOf(sitting) == actor;
+
+        private static bool BoardsAgain(Thing target, Interactable part, ulong actor) =>
+            target is IPlayerVehicle && part.Slot?.Type == Slot.Class.Entity && Trespass.CameWith(target, actor);
 
         private static readonly Dictionary<ulong, float> LastNotice = new Dictionary<ulong, float>();
         private static readonly Dictionary<(ulong, string), float> LastKindNotice = new Dictionary<(ulong, string), float>();
@@ -381,16 +393,20 @@ namespace Verboten.Game
             string text = Refusal(actor, claim, what);
             if (client != null) RemoteChat.SendPrivate(client, text);
             else if (Notify.IsHost(actor)) Identity.PrintLocal(text);
-            Incidents.Add(claim, L.T("incident." + what, ("player", name)));
+            if (what != "door") Incidents.Add(claim, L.T("incident." + what, ("player", name)));
         }
 
         private static string Refusal(ulong actor, Claim claim, string what)
         {
             var role = claim.RoleOf(actor);
-            if (Pins.IsLocked(actor) && role != Role.None && !(claim.IsServerOwned && role == Role.Guest))
+            if (Pins.IsLocked(actor) && role != Role.None && (what == "door" || role != Role.Guest || !claim.IsServerOwned))
                 return L.T("denied.pin", ("claim", claim.DisplayName));
             var human = SenderContext.CharacterOf(actor);
-            if ((what == "build" || what == "drop" || what == "hazard") && human != null && !claim.Contains(human.Position.x, human.Position.z))
+            bool inside = human != null && claim.Contains(human.Position.x, human.Position.z);
+            if (what == "door")
+                return L.T("denied.door", ("owner", claim.OwnerName)) +
+                       (inside && RoomController.World?.GetRoom(human.Position) != null ? " " + L.T("door.locked_in") : "");
+            if ((what == "build" || what == "drop" || what == "hazard") && human != null && !inside)
                 return L.T("denied.zone", ("claim", claim.DisplayName), ("m", $"{ClaimGeometry.Zone:0}"));
             return L.Denied(what, claim);
         }
@@ -636,7 +652,7 @@ namespace Verboten.Game
                 {
                     long id = get(msg);
                     if (id == 0) continue;
-                    var c = CheckReferencable(id, index, actor, needs);
+                    var c = CheckReferencable(id, index, actor, actorHuman, needs);
                     if (c != null) return c;
                 }
                 if (Rule.IgnorePositions) return null;
@@ -695,7 +711,7 @@ namespace Verboten.Game
                     var thing = Thing.Find(id);
                     if (thing == null || thing is Entity) continue;
                     var carrier = thing.RootParentHuman;
-                    if (carrier != null && carrier.State != EntityState.Dead) continue;
+                    if (carrier != null && !Identity.IsBody(carrier)) continue;
                     if (InLandingZone(thing.Position, zones)) return true;
                 }
                 if (Rule.IgnorePositions) return false;
@@ -727,10 +743,10 @@ namespace Verboten.Game
                 return c != null && (c.PermissionsOf(actor) & needs) == needs;
             }
 
-            private Claim CheckReferencable(long id, ClaimIndex index, ulong actor, Permission needs)
+            private Claim CheckReferencable(long id, ClaimIndex index, ulong actor, Human actorHuman, Permission needs)
             {
                 var thing = Thing.Find(id);
-                if (thing != null) return CheckThing(thing, index, actor, needs);
+                if (thing != null) return CheckThing(thing, index, actor, actorHuman, needs);
 
                 if (!Referencable.Referencables.TryGetValue(id, out var referencable) || referencable == null) return null;
                 if (referencable is Atmosphere atmosphere)
@@ -758,18 +774,21 @@ namespace Verboten.Game
                 return null;
             }
 
-            private Claim CheckThing(Thing thing, ClaimIndex index, ulong actor, Permission needs)
+            private Claim CheckThing(Thing thing, ClaimIndex index, ulong actor, Human actorHuman, Permission needs)
             {
-                if (thing is Human h)
-                {
-                    if (!Rule.ProtectPeople || Identity.SteamIdOf(h) == actor) return null;
-                    var hp = h.Position;
-                    return index.FirstBlockingNear(hp.x, hp.z, 0f, actor, Permission.Entry);
-                }
-                var carrier = thing.RootParentHuman;
-                if (carrier != null && carrier.State != EntityState.Dead) return null;
+                var person = thing as Human ?? thing.RootParentHuman;
+                if (person != null && (person == thing || !Identity.IsBody(person))) return CheckPerson(person, index, actor, actorHuman, needs);
                 var p = thing.Position;
                 return index.FirstBlockingNear(p.x, p.z, 0f, actor, needs);
+            }
+
+            private Claim CheckPerson(Human person, ClaimIndex index, ulong actor, Human actorHuman, Permission needs)
+            {
+                if (needs == Permission.None || person == actorHuman) return null;
+                ulong id = Identity.SteamIdOf(person);
+                if (id == actor || (!Rule.ProtectPeople && Plugin.Store.Friends.Are(id, actor))) return null;
+                var p = person.Position;
+                return index.FirstBlockingNear(p.x, p.z, 0f, actor, Rule.ProtectPeople ? Permission.Entry : Permission.Containers);
             }
 
             private static Claim AlongLine(Vector3 a, Vector3 b, ClaimIndex index, ulong actor, Permission needs, float buffer)

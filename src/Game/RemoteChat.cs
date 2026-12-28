@@ -4,6 +4,7 @@ using Assets.Scripts;
 using Assets.Scripts.Networking;
 using HarmonyLib;
 using UnityEngine;
+using Verboten.Core;
 
 namespace Verboten.Game
 {
@@ -27,7 +28,8 @@ namespace Verboten.Game
                 if (!NetworkManager.IsServer) return true;
 
                 bool known = SenderContext.TryGetSender(out var sender);
-                if (Commands.IsChatCommand(__instance.ChatText))
+                var args = ChatWords.ArgsOf(__instance.ChatText);
+                if (args != null)
                 {
                     if (!known)
                     {
@@ -44,15 +46,15 @@ namespace Verboten.Game
                     }
                     LastCommand[sender.SteamId] = now;
                     var actor = Actor.Remote(sender, text => SendPrivate(client, text));
-                    Commands.Execute(actor, Commands.ArgsFromChat(__instance.ChatText));
+                    Commands.Execute(actor, args);
                     return false;
                 }
 
-                __instance.ChatText = Verboten.Core.Claim.OneLine(__instance.ChatText);
+                __instance.ChatText = Claim.OneLine(__instance.ChatText);
                 if (known) CorrectSender(__instance, sender);
                 else
                 {
-                    __instance.DisplayName = Verboten.Core.Claim.CleanName(__instance.DisplayName) ?? "?";
+                    __instance.DisplayName = Claim.CleanName(__instance.DisplayName) ?? "?";
                     if (LooksLikeSystem(__instance.DisplayName)) __instance.DisplayName += " " + L.T("chat.player_suffix");
                 }
                 return true;
@@ -60,7 +62,7 @@ namespace Verboten.Game
             catch (Exception ex)
             {
                 Plugin.Log.LogError($"Remote chat handling failed: {ex}");
-                return !Commands.IsChatCommand(__instance?.ChatText);
+                return ChatWords.ArgsOf(__instance?.ChatText) == null;
             }
         }
 
@@ -74,20 +76,13 @@ namespace Verboten.Game
             {
                 if (msg.HumanId != humanId)
                     Plugin.Log.LogWarning($"Chat from {sender.Name} ({sender.SteamId}) claimed to be " +
-                                          $"'{Verboten.Core.Claim.CleanName(msg.DisplayName) ?? "?"}' – corrected.");
+                                          $"'{Claim.CleanName(msg.DisplayName) ?? "?"}' – corrected.");
                 msg.HumanId = humanId;
                 msg.DisplayName = name;
             }
         }
 
-        private static bool LooksLikeSystem(string name)
-        {
-            if (string.IsNullOrEmpty(name)) return false;
-            var letters = new System.Text.StringBuilder();
-            foreach (char c in name)
-                if (char.IsLetterOrDigit(c)) letters.Append(char.ToLowerInvariant(c));
-            return letters.ToString() == SystemName.ToLowerInvariant();
-        }
+        private static bool LooksLikeSystem(string name) => NameSearch.Letters(name) == SystemName.ToLowerInvariant();
 
         public static void Reset() => LastCommand.Clear();
 

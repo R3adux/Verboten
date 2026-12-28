@@ -13,9 +13,7 @@ namespace Verboten.Core
         [XmlAttribute] public ulong SteamId;
         [XmlAttribute] public string Name;
         [XmlAttribute] public long LastSeenMinute;
-        [XmlAttribute] public bool GuideShown;
         [XmlAttribute] public bool RulesShown;
-        [XmlAttribute] public bool BorderShown;
         [XmlAttribute] public string PinHash;
         [XmlElement("Address")] public List<string> AddressHashes = new List<string>();
         [XmlElement("Notice")] public List<string> Notices = new List<string>();
@@ -31,9 +29,7 @@ namespace Verboten.Core
             SteamId = SteamId,
             Name = Name,
             LastSeenMinute = LastSeenMinute,
-            GuideShown = GuideShown,
             RulesShown = RulesShown,
-            BorderShown = BorderShown,
             PinHash = PinHash,
             AddressHashes = new List<string>(AddressHashes),
             Notices = new List<string>(Notices),
@@ -84,6 +80,7 @@ namespace Verboten.Core
         private readonly Dictionary<ulong, KnownPlayer> _players = new Dictionary<ulong, KnownPlayer>();
 
         public int Count => _players.Count;
+        public IEnumerable<KnownPlayer> All => _players.Values;
 
         public void Clear() => _players.Clear();
 
@@ -121,15 +118,6 @@ namespace Verboten.Core
             p.LastSeenMinute = minute;
             string clean = Claim.CleanName(name);
             if (clean != null) p.Name = clean;
-        }
-
-        public List<KnownPlayer> FindByName(string name)
-        {
-            var found = new List<KnownPlayer>();
-            if (string.IsNullOrWhiteSpace(name)) return found;
-            foreach (var p in _players.Values)
-                if (string.Equals(p.Name, name.Trim(), StringComparison.OrdinalIgnoreCase)) found.Add(p);
-            return found;
         }
 
         public long? MinutesAway(ulong steamId, long now) =>

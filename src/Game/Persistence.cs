@@ -53,14 +53,14 @@ namespace Verboten.Game
                 string sidecar = SidecarFor(Path.Combine(saveDirectory.FullName, saveFileName));
                 Flares.RemoveAll();
                 var claims = Plugin.Store.CopyForSave();
-                var friendships = Plugin.Store.FriendsForSave();
                 if (claims.Count == 0 && FirstStart.NoClaimsFile) return;
                 WriteAtomic(sidecar, new ClaimFile
                 {
                     ServerMinutes = World.Minute,
                     BuildersKnown = FirstStart.BuildersKnown,
                     Claims = claims,
-                    Friendships = friendships,
+                    Friendships = Plugin.Store.Friends.ToList(),
+                    Guests = Plugin.Store.Friends.GuestList(),
                     Players = Plugin.Players.CopyForSave(),
                     Robots = Robots.CopyForSave(),
                 });
@@ -170,7 +170,7 @@ namespace Verboten.Game
                 ClaimFile file;
                 using (var stream = File.OpenRead(sidecar))
                     file = ClaimFile.Read(stream);
-                Plugin.Store.Load(file.Claims, file.Friendships);
+                Plugin.Store.Load(file.Claims, file.Friendships, file.Guests);
                 Plugin.Players.Load(file.Players);
                 Robots.Load(file.Robots);
                 World.Minute = file.ServerMinutes;

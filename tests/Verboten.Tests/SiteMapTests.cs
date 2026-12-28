@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Verboten.Core;
 using Xunit;
 using static Verboten.Core.SiteMap;
@@ -202,15 +203,22 @@ namespace Verboten.Tests
             }
         }
 
-        private static string Page(Mark[,] map) =>
-            "<size=90%><align=left><align=center><size=115%><b><#FF5A4F>Verboten – house rules</color></b></size></align>\n" +
-            "<#F5A623><b>Your property</b></color>\vGordon's base – 13 x 30 m – you: owner\vGuests: Ingrid\v" +
-            "Your friends (both ways, on all bases): –\n" +
-            Text(map).Replace('\n', '\v') +
-            $"\v<align=center><{Yours}>. your base  # your buildings</color>   <{White}>X you  • your guests</color>\v" +
-            $"<{Friend}>• . # your friends</color>   <{Other}>• . # everyone else</color>\v" +
-            "<i><#9AA0A6>North at the top · 1 character = 1 frame (2 m)</color></i></align>\n" +
-            "<i><#9AA0A6>Page 1 of 3 – next: <#7FD3FF>/claim help 2</color></color></i></align></size>";
+        private static readonly Dictionary<string, string> English = LangTests.Load("en");
+
+        private static string Page(Mark[,] map)
+        {
+            string T(string key, params (string, object)[] values) => LangTable.Format(English[key], values);
+            string Heading(string key) => "<#FA2><b>" + T(key) + "</b></color>\n";
+            string Remark(string key, params (string, object)[] values) => "<i><#9AA>" + T(key, values) + "</color></i>";
+            string page = "<size=90%><align=left><align=center><size=115%><b><#F54>" + T("help.window_title") + "</color></b></size></align>\n" +
+                Heading("help.h_property") + T("help.yours", ("claim", "Gordon's base"), ("w", 13), ("d", 30), ("role", "owner")) + "\n" +
+                T("help.guests", ("guests", "Ingrid")) + "\n" + T("help.friends", ("friends", "Freeman")) + "\n" +
+                Heading("help.h_commands") + T("help.commands") + "\n" +
+                Text(map) + "\n<align=center>" +
+                T("help.map_legend", ("yours", $"<{Yours}>"), ("white", $"<{White}>"), ("friends", $"<{Friend}>"), ("others", $"<{Other}>"), ("end", "</color>")) + "\n" +
+                Remark("help.map_scale", ("m", 2)) + "</align>\n" + Remark("help.next") + "</align></size>";
+            return Regex.Replace(page, "/claim [a-z]+(?: <name>| [0-9])?", m => "<#7DF>" + m.Value + "</color>");
+        }
 
         private static int Occurrences(string text, string part)
         {
@@ -261,16 +269,13 @@ namespace Verboten.Tests
         }
 
         [Fact]
-        public void Text_NewColourWithoutClosingTheOld_AllClosedAtTheEnd_AtMostAsOftenAsTheGameKeepsColours()
+        public void Text_NewColourOnlyWhereItChanges_NoneIsClosed()
         {
             string few = Text(Around(1f, 1f, buildings: new[] { (5f, 1f, Me), (-5f, 1f, Stan) }));
             Assert.Equal(3, Occurrences(few, "<#"));
-            Assert.Equal(3, Occurrences(few, "</color>"));
-            Assert.EndsWith("</color></color></color></indent></line-height></mspace>", few);
-            string many = Text(Scene(TwoBases));
-            Assert.Equal(39, Occurrences(many, "<#"));
-            Assert.Equal(15, Occurrences(many, "</color>"));
-            Assert.EndsWith(string.Concat(Enumerable.Repeat("</color>", 15)) + "</indent></line-height></mspace>", many);
+            Assert.DoesNotContain("</color>", few);
+            Assert.EndsWith("</indent></line-height></mspace>", few);
+            Assert.Equal(39, Occurrences(Text(Scene(TwoBases)), "<#"));
         }
 
         [Fact]

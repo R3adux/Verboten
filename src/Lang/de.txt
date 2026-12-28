@@ -1,7 +1,7 @@
 # Verboten – Texte für Spieler. Deutsch (Amtsdeutsch mit Augenzwinkern, aber verlässlich).
 # Kurze Sätze, für dieselbe Sache dasselbe Wort (Grundstück, Basis, herrenlos), Befehle am Schluss.
 # Ein Text reicht von seiner [key]-Zeile bis zur nächsten. {Platzhalter} füllt der Mod – bitte stehen lassen.
-# Befehle (/claim …) bleiben englisch; Himmelsrichtungen, "gast"/"freund" und "aus" versteht er auch auf Deutsch.
+# Befehle (/claim …) bleiben englisch; "gast", "freund" und "aus" versteht er auch auf Deutsch.
 
 # ---------------------------------------------------------------- allgemeine Wörter
 
@@ -36,10 +36,10 @@ Besitzer (alles)
 Freund (alles außer Leute ein- und austragen)
 
 [role.guest]
-Gast (darf herein und Türen öffnen – sonst nichts)
+Gast (darf Türen öffnen – sonst nichts)
 
 [role.none]
-kein Zutritt
+Besucher (gucken ja, anfassen nein)
 
 [role.admin]
 Admin (alles)
@@ -91,10 +91,10 @@ Darf ich hier bauen? /claim check
 Alles andere: /claim help
 
 [join.rules]
-Betreten VERBOTEN: Fremde Basen sind tabu. Fackeln zeigen die Grenze, sobald Sie näher kommen. Wer drin bleibt, wird nach {seconds} Sekunden vom Server getrennt.
+Anfassen VERBOTEN: In fremden Basen dürfen Sie sich umsehen, aber nichts anrühren. Fackeln zeigen die Grenze, sobald Sie näher kommen. Türen gehen nur für Freunde und Gäste des Besitzers auf.
 
 [join.commands]
-Vor dem Bauen: /claim check – Grenzen: /claim show – Hausordnung: /claim help
+Darf ich hier bauen? /claim check – alles andere: /claim help
 
 [join.abandoned]
 Herrenlose Grundstücke zu vergeben: {count}. Zum Fundbüro: /claim find
@@ -113,21 +113,6 @@ Verboten: Ihr Spiel meldet sich mit der SteamID des Hosts an. Zwei Spieler könn
 
 # ---------------------------------------------------------------- Erklärungen (Fenster)
 
-[expiry]
-Es bleibt geschützt, solange Sie oder ein Freund mindestens alle {days} echten Tage vorbeischauen. Danach ist es herrenlos, und jeder darf es übernehmen.
-
-[guide.title]
-Betreten VERBOTEN! Auf diesem Server sind Basen geschützt – bald auch Ihre.
-
-[guide.here]
-An dieser Stelle: {verdict}
-
-[guide.verdict.ok]
-möglich – Ihre Basis kann hier geschützt werden.
-
-[guide.verdict.abandoned]
-ein herrenloses Grundstück – bauen Sie Ihre {anchor} hier, und es gehört Ihnen.
-
 [guide.hint]
 Hier kann kein Grundstück geschützt werden: {problem}
 
@@ -137,23 +122,15 @@ Ihr Grundstück steht ab sofort unter Schutz: {claim}
 [created.size]
 {w} x {d} m – die Grenze ist 30 Sekunden lang markiert.
 
-[created.add]
-Freundschaft anbieten: /claim add
+[created.share]
+Jemandem Ihre Türen öffnen: /claim guest <Name>
+Alles mit jemandem teilen: /claim friend <Name>
 
 [pin.tip]
 Tipp: /claim pin <Code> (bis {max} Zeichen) – damit bleibt Ihr Grundstück Ihres, selbst wenn jemand Ihre Identität fälscht.
 
 [takenover.title]
 Dieses Grundstück gehört jetzt Ihnen: {claim}
-
-[takenover.size]
-{w} x {d} m. Der Vorbesitzer war zu lange abwesend. Die Grenze ist 30 Sekunden lang markiert.
-
-[takenover.add]
-  Freundschaft anbieten:   /claim add
-
-[takenover.grow]
-  Es wächst und schrumpft mit Ihrer Basis.
 
 [refused]
 Ihre {anchor} steht, aber diese Stelle kann nicht geschützt werden:
@@ -163,9 +140,7 @@ Ihre {anchor} steht, aber diese Stelle kann nicht geschützt werden:
 Tipp: /claim check (Bauvoranfrage) sagt es Ihnen vorher. Sie können die {anchor} wieder abbauen und woanders aufstellen.
 
 [ended]
-„{claim}“ ist nicht mehr geschützt: Die {anchor} ist weg (abgebaut oder zerstört), und auf dem Grundstück steht keine andere.
-
-Bauen Sie eine neue {anchor}, um Ihre Basis wieder zu schützen.
+„{claim}“ ist nicht mehr geschützt: Die {anchor} ist weg. Bauen Sie eine neue, dann ist die Basis wieder geschützt.
 
 [first.title]
 Dieser Server schützt jetzt Basen, auch Ihre:
@@ -180,13 +155,13 @@ Dieser Server schützt jetzt Basen, Ihre aber noch nicht.
 Alles, was Sie dort gebaut haben, gehört nur Ihnen, auch wenn Sie offline sind.
 
 [first.show]
-Grenze ansehen: /claim show
+Grenze ansehen: /claim check
 
 [first.refused]
 Die {anchor} bei ({x}, {z}) hat kein Grundstück: {reason}
 
 [first.shared]
-Hier baut oder wohnt auch {player}. Gehören Sie zusammen, bieten Sie erst die Freundschaft an: /claim add. Danach die {anchor} abbauen und wieder aufstellen.
+Hier baut oder wohnt auch {player}. Gehören Sie zusammen, bieten Sie erst die Freundschaft an: /claim friend <Name>. Danach die {anchor} abbauen und wieder aufstellen.
 
 # ---------------------------------------------------------------- Grundstücke: anlegen, mitwachsen
 
@@ -209,7 +184,7 @@ Sie besitzen bereits {max} Grundstücke – mehr sind nicht erlaubt. Geben Sie e
 Dies ist das herrenlose Grundstück von {owner} – Sie können es übernehmen.
 
 [eval.foreign]
-Hier stehen Bauteile von {player}. Fremde Basen kann man nicht anmelden. Bauen Sie gemeinsam, bieten Sie erst die Freundschaft an: /claim add. Danach die {anchor} abbauen und wieder aufstellen.
+Hier stehen Bauteile von {player}. Fremde Basen kann man nicht anmelden. Bauen Sie gemeinsam, bieten Sie erst die Freundschaft an: /claim friend {player}. Danach die {anchor} abbauen und wieder aufstellen.
 
 [eval.ok]
 Ihre Basis kann hier geschützt werden.
@@ -218,7 +193,7 @@ Ihre Basis kann hier geschützt werden.
 „{claim}“ angelegt.
 
 [fit.note]
-Nicht Ihre ganze Basis ist abgedeckt – darin oder direkt daneben stehen Bauteile von: {players}. Wenn Sie gemeinsam bauen, bieten Sie die Freundschaft an: /claim add
+Nicht Ihre ganze Basis ist abgedeckt – darin oder direkt daneben stehen Bauteile von: {players}. Wenn Sie gemeinsam bauen, bieten Sie die Freundschaft an: /claim friend <Name>
 
 [fit.outside]
 Nicht Ihre ganze Basis ist abgedeckt. Außerhalb und nicht geschützt: {count} Ihrer Bauteile.
@@ -236,7 +211,7 @@ Nicht geschützt: Das steht außerhalb von „{claim}“, und größer als {max}
 Nicht geschützt: Das steht außerhalb von „{claim}“, das schon so groß ist wie erlaubt ({max}), und Sie besitzen bereits {count} Grundstücke – mehr sind nicht erlaubt.
 
 [follow.blocked]
-Nicht geschützt: Das steht außerhalb von „{claim}“, und das Grundstück kann hier nicht mitwachsen – ein anderes Grundstück, die Landezone oder fremde Bauten sind zu nah. /claim show zeigt die Grenzen.
+Nicht geschützt: Das steht außerhalb von „{claim}“, und das Grundstück kann hier nicht mitwachsen – ein anderes Grundstück, die Landezone oder fremde Bauten sind zu nah. /claim check zeigt die Grenzen.
 
 [shrink.done]
 „{claim}“ ist mit der Basis geschrumpft: jetzt {w} x {d} m – was darin noch steht, plus 5 m. Was außerhalb liegt, ist nicht mehr geschützt.
@@ -247,40 +222,13 @@ Zu viele Bauteile von {player} auf diesem Grundstück – eine Übernahme ist ni
 [takeover.too_close]
 „{claim}“ ist zu nah herangewachsen – für eine Übernahme ist kein Platz mehr.
 
-[takeover.done]
-Dieses Grundstück gehört jetzt Ihnen: {claim}.
-
 [takeover.notice]
 Ihr Grundstück „{claim}“ wurde von {player} übernommen, weil Sie länger als {days} Tage abwesend waren – samt allem, was Sie dort gebaut haben.
 
 # ---------------------------------------------------------------- Unbefugte, Schutz
 
 [trespass.approach]
-Achtung, Privatgrundstück: „{claim}“. Unbefugte werden nach {seconds} Sekunden des Servers verwiesen. Bauen und Abladen ist hier untersagt.
-
-[trespass.inside]
-Sie befinden sich unbefugt auf „{claim}“. Bitte verlassen Sie das Grundstück innerhalb von {seconds} Sekunden.
-
-[trespass.countdown]
-Noch {seconds} Sekunden, um „{claim}“ zu verlassen.
-
-[trespass.kicked]
-Sie sind ohne Erlaubnis auf „{claim}“ geblieben, darum hat der Server Sie automatisch getrennt. Das ist kein Bann: Treten Sie gleich wieder bei, dann stehen Sie vor der Grenze. Ordnung muss sein.
-
-[trespass.blocked]
-Sie wurden wegen wiederholten unbefugten Aufenthalts auf „{claim}“ des Servers verwiesen. Hausverbot: {minutes} Minuten.
-
-[border.kicked]
-Sie wurden eben getrennt, weil Sie auf „{claim}“ geblieben sind. Jetzt stehen Sie davor.
-
-[border.title]
-Halt! Hier beginnt „{claim}“.
-
-[border.rule]
-Nur {owner} kann Sie hereinlassen, fragen Sie im Chat. Alle anderen trennt der Server nach {seconds} Sekunden.
-
-[border.flares]
-Die Fackeln zeigen die Grenze. Bis {m} m davor ist Bauen und Abladen verboten.
+Das ist „{claim}“. Gucken kostet nichts, Anfassen ist VERBOTEN. Bauen und Abladen auch, bis {m} m davor.
 
 [denied.attack]
 „{claim}“ {status}. Angreifen und Verändern: VERBOTEN.
@@ -299,6 +247,12 @@ Die Fackeln zeigen die Grenze. Bis {m} m davor ist Bauen und Abladen verboten.
 
 [denied.use]
 „{claim}“ {status}. Benutzen: VERBOTEN.
+
+[denied.door]
+Türen gehen hier nur für Freunde und Gäste von {owner} auf.
+
+[door.locked_in]
+Eingesperrt? Server verlassen und neu beitreten, dann stehen Sie draußen.
 
 [denied.other]
 „{claim}“ {status}. Das ist hier VERBOTEN.
@@ -327,9 +281,6 @@ ist Privatgrundstück
 [status.server]
 gehört dem Server
 
-[incident.entered]
-{player} hat das Grundstück unbefugt betreten
-
 [incident.attack]
 {player} wollte angreifen oder etwas verändern
 
@@ -343,7 +294,7 @@ gehört dem Server
 {player} wollte etwas mitnehmen oder umräumen
 
 [incident.hazard]
-{player} wollte etwas anzünden, scharf machen, schweißen oder Gas ablassen
+{player} wollte etwas anzünden, scharf machen, schweißen, Gas oder Flüssigkeit ablassen
 
 [incident.dig]
 {player} wollte graben
@@ -410,12 +361,12 @@ Sie melden sich von einer neuen Adresse an. Bitte zuerst Ihre PIN: /claim pin <I
 Beim Ausführen ist ein Fehler aufgetreten (siehe Server-Log).
 
 [help.roles]
-Freunde: alles, außer Leute ein- oder austragen – gegenseitig und auf allen Grundstücken beider
-Gäste: herein und Türen öffnen – sonst nichts
-Alle anderen: müssen leider draußen bleiben. Anfassen dürften sie ohnehin nichts.
+Freunde: alles, auf beiden Seiten
+Gäste: in allen Ihren Basen Türen öffnen, sonst nichts
+Alle anderen: gucken ja, anfassen nein
 
 [help.expiry]
-Geschützt, solange Sie oder ein Freund mindestens alle {days} echten Tage vorbeischauen. Danach ist es herrenlos, und jeder darf es übernehmen.
+Geschützt, solange Sie oder ein Freund alle {days} echten Tage vorbeischauen. Danach ist es herrenlos, jeder darf es übernehmen.
 
 [info.need_inside]
 Für /claim info bitte auf dem Grundstück stehen.
@@ -435,9 +386,6 @@ Sie befinden sich auf keinem Grundstück.
 [need_character]
 Dafür brauchen Sie eine Spielfigur in der Welt.
 
-[need_character_borders]
-Um Grenzen zu sehen, brauchen Sie eine Spielfigur in der Welt.
-
 [check.abandoned_take]
 Hier möglich: {message} Mit /claim take übernehmen.
 
@@ -446,12 +394,6 @@ Hier möglich: {message} Bauen Sie hier eine {anchor}.
 
 [check.ok_size]
 Hier möglich – Bauvoranfrage genehmigt: Ihre {anchor} kann Ihre Basis hier schützen, etwa {w} x {d} m.
-
-[show.none]
-Im Umkreis von {range} m gibt es keine Grundstücke und keine Landezone.
-
-[show.some]
-{count} Grenze(n) in Ihrer Nähe werden 30 Sekunden lang angezeigt.
 
 [find.none]
 Derzeit gibt es keine herrenlosen Grundstücke.
@@ -471,11 +413,32 @@ Auf diesem Grundstück steht keine {anchor} mehr. Bauen Sie eine, um es zu über
 [list.nobody_online]
 Außer Ihnen ist gerade niemand online.
 
-[add.usage]
-Freund (gegenseitig, alle Grundstücke): /claim add <Nummer>   Gast (nur dieses Grundstück): /claim add <Nummer> gast
+[list.offline]
+offline
 
-[add.is_owner]
-{player} ist der Besitzer dieses Grundstücks.
+[list.host]
+Sie sind dort Gast
+
+[usage.friend]
+Alles teilen, gegenseitig: /claim friend <Nummer>
+
+[usage.guest]
+Nur Türen öffnen: /claim guest <Nummer>
+
+[usage.remove]
+Freundschaft oder Gast-Eintrag beenden: /claim remove <Nummer>
+
+[usage.owner]
+Ihr Grundstück übergeben: /claim owner <Nummer>
+
+[usage.pin]
+PIN eines Spielers entfernen: /claim pin off <Nummer>
+
+[resolve.which]
+Wer genau?
+
+[resolve.nobody]
+Hier heißt niemand „{text}“.
 
 [add.self]
 Mit sich selbst sind Sie bereits befreundet. Das Amt bestätigt dies gern.
@@ -483,20 +446,20 @@ Mit sich selbst sind Sie bereits befreundet. Das Amt bestätigt dies gern.
 [add.already]
 Sie und {player} sind bereits befreundet.
 
-[add.done]
-{player} ist jetzt {role} auf „{claim}“.
+[guest.done]
+{player} ist jetzt Ihr Gast: darf in allen Ihren Basen Türen öffnen, sonst nichts. Beenden: /claim remove {player}
 
-[add.server_guest]
-Auf „{claim}“ ist ohnehin jeder Gast – es gehört dem Server.
+[guest.notify]
+{by} hat Sie als Gast eingetragen: Sie dürfen in allen Basen von {by} Türen öffnen, sonst nichts.
+
+[guest.is_friend]
+{player} ist Ihr Freund und darf Ihre Türen ohnehin öffnen. Nur noch Türen? Erst /claim remove {player}, dann /claim guest {player}.
 
 [friends.done]
 Sie und {player} sind jetzt Freunde: Jeder darf auf allen Grundstücken des anderen alles – außer Leute ein- oder austragen.
 
 [add.refit]
 „{claim}“ umfasst jetzt auch den Teil von {player}: {w} x {d} m.
-
-[add.notify]
-{by} hat Sie auf „{claim}“ als {role} eingetragen. Das gilt nur für dieses Grundstück.
 
 [release.edge]
 Was Sie am Rand eines Grundstücks von {player} gebaut haben, gehört nicht mehr dazu – Sie dürfen es abbauen und mitnehmen.
@@ -508,46 +471,37 @@ Was Sie am Rand eines Grundstücks von {player} gebaut haben, gehört nicht mehr
 {player} hat schon eine offene Einladung (noch höchstens {min} Minute(n)).
 
 [invite.sent]
-Freundschaft an {player} angeboten – das Angebot gilt {min} Minuten. Sie gilt für beide Seiten und alle Grundstücke beider, sobald {player} mit /claim yes annimmt.
+Freundschaft an {player} angeboten. Sobald {player} /claim yes tippt, dürfen beide in den Basen des anderen alles. Nur Türen? /claim guest {player}
 
 [invite.title]
 {player} bietet Ihnen die Freundschaft an.
 
 [invite.rights]
-Freunde dürfen auf allen Grundstücken des anderen alles – außer Leute ein- oder austragen. Das gilt in beide Richtungen und auch für Grundstücke, die später dazukommen. Grundstücke von Freunden dürfen sich berühren.
+Freunde dürfen in den Basen des anderen alles: bauen, abbauen, benutzen. Nur Leute ein- und austragen darf allein der Besitzer.
 
 [invite.warning]
-Aber: Dann darf auch {player} auf allen Ihren Grundstücken bauen und abbauen. Was einer von Ihnen nahe einem Grundstück des anderen baut, wird Teil davon, wenn sein eigenes es nicht aufnehmen kann. Endet die Freundschaft, bekommt jeder nur zurück, was am Rand steht – was zwischen den Bauten des anderen steht, bleibt in dessen Grundstück.
+Nehmen Sie also nur an, wenn Sie {player} vertrauen: Es gilt auch für Ihre Basen.
 
 [invite.end]
-Endet die Freundschaft auf einer Seite, endet sie auf beiden: Jeder von Ihnen kann sie jederzeit mit /claim remove <Spieler> beenden.
+Jeder von Ihnen kann sie jederzeit beenden: /claim remove <Name>. Was Sie mitten in der Basis des anderen gebaut haben, bleibt dann dort.
 
 [invite.answer]
 Annehmen: /claim yes (innerhalb von {min} Minuten). Ablehnen: einfach nichts tun.
 
+[invite.accept]
+Annehmen: /claim yes
+
 [yes.none]
 Sie haben keine offene Einladung. Einladungen gelten {min} Minuten.
 
-[remove.usage]
-Freundschaft oder Eintrag beenden, auf beiden Seiten: /claim remove <Nummer>
-
 [remove.nobody]
-Sie haben weder Freunde noch Gäste und sind auf keinem fremden Grundstück eingetragen.
-
-[remove.not_member]
-Zwischen Ihnen und {player} gibt es nichts zu beenden: keine Freundschaft, kein Eintrag.
+Sie haben weder Freunde noch Gäste und sind auch nirgends Gast.
 
 [remove.done]
-Sie und {player} gehen ab sofort getrennte Wege: Keiner von Ihnen ist mehr auf einem Grundstück des anderen eingetragen.
+Sie und {player} gehen ab sofort getrennte Wege: Keiner von Ihnen hat mehr Rechte in den Basen des anderen.
 
 [remove.notify]
-{by} geht ab sofort getrennte Wege mit Ihnen: Keiner von Ihnen ist mehr auf einem Grundstück des anderen eingetragen.
-
-[parted.friendship]
-Die Freundschaft ist damit beendet – auf beiden Seiten.
-
-[remove.self]
-Sich selbst austragen ist nicht vorgesehen. Ein Grundstück verlassen: /claim remove <Besitzer>
+{by} geht ab sofort getrennte Wege mit Ihnen: Keiner von Ihnen hat mehr Rechte in den Basen des anderen.
 
 [name.usage]
 Verwendung: /claim name <Name>   (höchstens {max} Zeichen)
@@ -557,9 +511,6 @@ Ein Grundstück namens „{name}“ gibt es bereits.
 
 [name.done]
 Grundstück umbenannt in „{name}“.
-
-[owner.usage]
-Ihr Grundstück übergeben: /claim owner <Nummer>
 
 [owner.need_inside]
 Bitte auf dem Grundstück stehen, das Sie übergeben möchten.
@@ -580,10 +531,10 @@ Angebot an {player} geschickt – es gilt {min} Minuten. Übergeben wird erst, w
 {player} möchte Ihnen „{claim}“ übergeben.
 
 [handover.text]
-Sie werden Besitzer und dürfen dort alles – auch was {old} dort gebaut hat, gehört dann Ihnen. Es zählt zu Ihren höchstens {max} Grundstücken. Ihre Freunde dürfen dort dann alles, Freunde von {old} nur, wenn sie auch Ihre Freunde sind.
+Sie werden Besitzer, samt allem, was {old} dort gebaut hat. Ab dann gelten dort Ihre Freunde und Gäste, nicht mehr die von {old}. Es zählt zu Ihren höchstens {max} Grundstücken.
 
 [handover.text_server]
-Sie werden Besitzer und dürfen dort alles – was dort dem Server gehört, gehört dann Ihnen. Es zählt zu Ihren höchstens {max} Grundstücken. Ihre Freunde dürfen dort dann alles.
+Sie werden Besitzer, samt allem, was dort dem Server gehört. Ab dann gelten dort Ihre Freunde und Gäste. Es zählt zu Ihren höchstens {max} Grundstücken.
 
 [owner.done]
 „{claim}“ gehört jetzt {player} – samt allem, was {old} dort gebaut hat.
@@ -613,10 +564,10 @@ Dafür brauchen Sie selbst die Rechte auf den Grundstücken des Servers: Ihre St
 „{claim}“ gehört bereits dem Server.
 
 [owner.server_done]
-„{claim}“ gehört jetzt dem Server – samt allem, was Sie dort gebaut haben. Alle dürfen hinein und Türen öffnen, alles andere dürfen dort nur Admins.
+„{claim}“ gehört jetzt dem Server – samt allem, was Sie dort gebaut haben. Alle dürfen dort Türen öffnen, alles andere nur Admins.
 
 [owner.lost_server]
-„{claim}“ gehört jetzt dem Server: Wie alle dürfen Sie dort nur noch hinein und Türen öffnen. Was Sie an seinem Rand gebaut haben, gehört nicht mehr dazu – Sie dürfen es abbauen und mitnehmen.
+„{claim}“ gehört jetzt dem Server: Wie alle dürfen Sie dort nur noch Türen öffnen. Was Sie an seinem Rand gebaut haben, gehört nicht mehr dazu – Sie dürfen es abbauen und mitnehmen.
 
 [delete.admin_only]
 Bitte auf dem eigenen Grundstück stehen und /claim delete tippen (einen Namen angeben dürfen nur Admins).
@@ -662,15 +613,6 @@ Das darf nur der Besitzer ({owner}).
 
 [admin.none]
 Kein Grundstück und kein Besitzer „{text}“ gefunden.
-
-[resolve.empty]
-Bitte den Spieler nennen.
-
-[resolve.several]
-Mehrere Spieler heißen „{text}“. Bitte stattdessen die SteamID64 angeben.
-
-[resolve.none]
-Ein „{text}“ war noch nie auf diesem Server. Bitte den genauen Namen oder die SteamID64 angeben.
 
 [console.only_world]
 nur innerhalb einer Welt verfügbar.
@@ -742,9 +684,6 @@ Verboten konnte die Grundstücke dieses Spielstands nicht lesen. Alle Grundstüc
 [host.console_failed]
 Verboten: Der Konsolenbefehl 'claim' konnte nicht eingerichtet werden (Spielupdate?).
 
-[guide.next]
-Ihre erste {anchor} schützt Ihre Basis, danach alles Weitere per: /claim help
-
 [help.window_title]
 Verboten – Hausordnung
 
@@ -752,20 +691,19 @@ Verboten – Hausordnung
 {claim} – {w} x {d} m – Sie: {role}
 
 [help.yours_none]
-Sie haben noch kein Grundstück.
+Noch keins. Bauen Sie eine {anchor}, und Ihre Basis ist geschützt.
 
 [help.guests]
 Gäste: {guests}
 
 [help.friends]
-Ihre Freunde (gegenseitig, auf allen Grundstücken): {friends}
+Ihre Freunde: {friends}
 
 [help.map_legend]
-{yours}. Ihr Grundstück  # Ihre Bauten{end}   {white}X Sie  • Ihre Gäste{end}
-{friends}• . # Ihre Freunde{end}   {others}• . # Fremde{end}
+{yours}Ihres{end}   {friends}Freunde{end}   {white}Gäste{end}   {others}Fremde{end}
 
 [help.map_scale]
-Norden oben · 1 Zeichen = 1 Rahmen ({m} m)
+. Grundstück  # Bau  • Spieler  X Sie  (1 Zeichen = {m} m)
 
 [help.slogan]
 Vertrauen ist gut, Verboten ist besser.
@@ -780,14 +718,9 @@ Wer darf was
 Größe
 
 [help.size]
-Ein Grundstück umfasst alles, was Sie und Ihre Freunde rund um Ihre {anchor} gebaut haben, plus 5 m, und wächst mit, wenn Sie weiterbauen – bis {max}. Bauen Sie etwas ab, schrumpft es eine Minute später wieder.
-<b>Mehr Fläche:</b> eine weitere {anchor} an den Rand bauen – dann entsteht direkt daneben ein weiteres Grundstück (höchstens {count} je Spieler).
-
-[help.not_permitted]
-<b>Nicht zulässig:</b> näher als {landing} m an der Landezone oder näher als {gap} m an einem anderen Grundstück – außer eigenen und denen von Freunden: Die dürfen sich berühren.
-
-[help.moving]
-<b>Umzug der {anchor}:</b> erst die neue auf dem Grundstück bauen, dann die alte abbauen.
+Ein Grundstück umfasst, was Sie und Ihre Freunde rund um Ihre {anchor} gebaut haben, plus 5 m. Es wächst mit, bis {max}.
+<b>Mehr Fläche:</b> eine weitere {anchor} an den Rand bauen (höchstens {count} Grundstücke).
+<b>Nicht möglich:</b> näher als {landing} m an der Landezone oder {gap} m an einer fremden Basis.
 
 [help.h_expiry]
 Verfall
@@ -795,31 +728,27 @@ Verfall
 [help.h_commands]
 Befehle
 
-[help.cmd_look]
-/claim help [1–3] – diese Fenster
-/claim check – darf ich hier bauen? (Bauvoranfrage)
-/claim show – zeigt Grenzen in der Nähe für 30 Sekunden
-/claim find – das nächste herrenlose Grundstück
-/claim info – Angaben zum Grundstück, auf dem Sie stehen
+[help.commands]
+/claim check – darf ich hier bauen?
+/claim guest <Name> – darf Ihre Türen öffnen
+/claim friend <Name> – darf alles, gegenseitig
+/claim remove <Name> – beendet das wieder
+Ein Teil des Namens genügt.
 
-[help.cmd_people]
-/claim add – zeigt, wer online ist, mit Nummern
-/claim add <Spieler> – Freundschaft anbieten (gegenseitig, auf allen Grundstücken)
-/claim add <Spieler> gast – Gast auf diesem Grundstück eintragen
-/claim yes – Einladung annehmen
-/claim remove <Spieler> – Freundschaft oder Eintrag beenden, auf beiden Seiten
+[help.h_more]
+Weitere Befehle
+
+[help.more]
+/claim yes – Angebot annehmen
 /claim name <Name> – Grundstück benennen
+/claim owner <Name> – übergeben
+/claim delete – aufgeben
+/claim find – nächstes herrenloses Grundstück
+/claim take – es übernehmen
+/claim pin <Code> – niemand gibt sich als Sie aus
 
-[help.cmd_owning]
-/claim owner <Spieler> – Grundstück samt Bauten übergeben (mit dessen Zustimmung)
-/claim delete – Grundstück aufgeben
-/claim take – herrenloses Grundstück übernehmen
-
-[help.cmd_pin]
-/claim pin <Code> – freiwillig: schützt Ihre Grundstücke, auch gegen gefälschte Identitäten
-
-[help.cmd_admin]
-<b>Admin:</b> /claim list · info · delete · owner server · pin off <Spieler> · status
+[help.admin]
+<b>Admin:</b> /claim list · info · delete <Name> · owner server · pin off <Name>
 
 [role_short.owner]
 Besitzer
@@ -836,22 +765,11 @@ Besucher
 [role_short.admin]
 Admin
 
-[verdict.no]
-nicht möglich – {reason}
-
 [check.no]
 Hier nicht möglich: {reason}
 
 [help.next]
-Seite {page} von {pages} – weiter: /claim help {next}
-
-[help.first]
-Seite {page} von {pages} – zurück zum Anfang: /claim help
+Regeln und mehr: /claim help 2
 
 [welcome_back_limit]
 Willkommen zurück! „{claim}“ bleibt vorerst herrenlos: Sie besitzen inzwischen {max} andere Grundstücke. Geben Sie eines auf (/claim delete), steht es wieder unter Schutz – sofern es bis dahin niemand übernommen hat.
-
-[join.blocked_window]
-Betreten VERBOTEN – auch der Server vorerst.
-
-Sie wurden dreimal von fremden Grundstücken verwiesen, weil Sie sie ohne Erlaubnis des Besitzers betreten haben. Deshalb sind Sie für {minutes} Minute(n) gesperrt. Danach können Sie wieder beitreten – und fremde Grundstücke bitte nur noch mit Einladung.

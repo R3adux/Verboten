@@ -7,7 +7,6 @@ namespace Verboten.Game
     public static class Texts
     {
         private static string A => L.Anchor;
-        private static int ExpiryDays => Math.Max(1, Plugin.Settings.ClaimExpiryDays.Value);
 
         private static float LandingDistance
         {
@@ -20,7 +19,7 @@ namespace Verboten.Game
 
         public static IEnumerable<string> JoinLines(int abandoned)
         {
-            yield return L.T("join.rules", ("seconds", Trespass.KickAfter));
+            yield return L.T("join.rules");
             yield return L.T("join.commands");
             if (abandoned > 0) yield return L.T("join.abandoned", ("count", abandoned));
         }
@@ -28,15 +27,9 @@ namespace Verboten.Game
         public static string Welcome(int abandoned) => Join(
             $"<b><{Good}>" + L.T("welcome.title") + "</color></b>",
             L.T("welcome.benefit", ("anchor", A)),
-            $"<b><{Danger}>" + L.T("join.rules", ("seconds", Trespass.KickAfter)) + "</color></b>",
+            $"<b><{Danger}>" + L.T("join.rules") + "</color></b>",
             L.T("welcome.commands"),
             abandoned > 0 ? L.T("join.abandoned", ("count", abandoned)) : null);
-
-        public static string Border(Claim c, bool justKicked) => Join(
-            justKicked ? L.T("border.kicked", ("claim", c.DisplayName)) : null,
-            $"<b><{Danger}>" + L.T("border.title", ("claim", c.DisplayName)) + "</color></b>",
-            L.T("border.rule", ("owner", c.OwnerName), ("seconds", Trespass.KickAfter)),
-            L.T("border.flares", ("m", $"{ClaimGeometry.Zone:0}")));
 
         public static string FirstStart(List<Claim> claims, List<string> remarks)
         {
@@ -47,11 +40,9 @@ namespace Verboten.Game
             var parts = new List<string> { string.Join("\n", title) };
             if (any) parts.Add(L.T("first.meaning"));
             parts.AddRange(remarks);
-            parts.Add((any ? L.T("first.show") + "\n" + L.T("created.add") + "\n" : "") + L.T("more"));
+            parts.Add((any ? L.T("first.show") + "\n" + L.T("created.share") + "\n" : "") + L.T("more"));
             return Join(parts.ToArray());
         }
-
-        public static string Expiry => L.T("expiry", ("days", ExpiryDays));
 
         public static string PinTipFor(ulong steamId)
         {
@@ -60,109 +51,93 @@ namespace Verboten.Game
             return L.T("pin.tip", ("max", Pin.MaxLength));
         }
 
-        public static string Guide(string verdict) => Join(
-            L.T("guide.title") + "\n" +
-            L.T("guide.here", ("verdict", verdict)) + "\n" +
-            L.T("guide.next", ("anchor", A)));
-
-        public static string Created(Claim c, string note = null, string pinTip = null) => Join(
-            $"<b><{Good}>" + L.T("created.title", ("claim", c.DisplayName)) + "</color></b>\n" +
-            L.T("created.size", ("w", $"{c.Width:0}"), ("d", $"{c.Depth:0}")) + "\n" +
-            L.T("created.add") + "\n" +
+        public static string Created(ClaimActions.Result result, string pinTip) => Join(
+            $"<b><{Good}>" + L.T(result.TookOver ? "takenover.title" : "created.title", ("claim", result.Claim.DisplayName)) + "</color></b>\n" +
+            L.T("created.size", ("w", $"{result.Claim.Width:0}"), ("d", $"{result.Claim.Depth:0}")),
+            L.T("created.share") + "\n" +
             L.T("more"),
-            note,
+            result.Note,
             pinTip);
-
-        public const int HelpPages = 3;
 
         public static string Help(ulong me, Claim mine, Role myRole, bool admin, int page, SiteMap.Mark[,] map = null)
         {
-            page = Math.Max(1, Math.Min(HelpPages, page));
             var parts = new List<string> { Title(L.T("help.window_title")) };
-            if (page == 1)
+            if (page <= 1)
             {
-                parts.Add(Property(me, mine, myRole));
-                if (map != null)
-                {
-                    parts.Add(Map(map));
-                }
+                if (Identity.IsValidSteamId(me)) parts.Add(Property(me, mine, myRole));
+                parts.Add(Heading("help.h_commands") + "\n" + L.T("help.commands"));
+                if (map != null) parts.Add(Map(map));
+                parts.Add(Remark("help.next"));
+                return Window(parts);
             }
-            else if (page == 2)
-            {
-                parts.Add(Heading("help.h_roles") + "\n" + L.T("help.roles"));
-                parts.Add(Heading("help.h_size") + "\n" + L.T("help.size", ("anchor", A), ("max", L.MaxSize), ("count", ClaimActions.MaxClaims)));
-                parts.Add(L.T("help.not_permitted", ("landing", $"{LandingDistance:0}"), ("gap", $"{ClaimGeometry.Gap:0}")) + "\n" +
-                          L.T("help.moving", ("anchor", A)));
-            }
-            else
-            {
-                parts.Add(Heading("help.h_expiry") + "\n" + L.T("help.expiry", ("days", ExpiryDays)));
-                var commands = new List<string>
-                {
-                    Heading("help.h_commands"), L.T("help.cmd_look"), L.T("help.cmd_people"), L.T("help.cmd_owning"), L.T("help.cmd_pin"),
-                };
-                if (admin) commands.Add(L.T("help.cmd_admin"));
-                parts.Add(string.Join("\n", commands));
-                parts.Add($"<align=center><i><{Accent}>" + L.T("help.slogan") + "</color></i></align>");
-            }
-            parts.Add($"<i><{Muted}>" + (page < HelpPages
-                ? L.T("help.next", ("page", page), ("pages", HelpPages), ("next", page + 1))
-                : L.T("help.first", ("page", page), ("pages", HelpPages))) + "</color></i>");
+            parts.Add(Heading("help.h_roles") + "\n" + L.T("help.roles"));
+            parts.Add(Heading("help.h_size") + "\n" + L.T("help.size", ("anchor", A), ("max", L.MaxSize), ("count", ClaimActions.MaxClaims),
+                ("landing", $"{LandingDistance:0}"), ("gap", $"{ClaimGeometry.Gap:0}")));
+            parts.Add(Heading("help.h_expiry") + "\n" + L.T("help.expiry", ("days", Math.Max(1, Plugin.Settings.ClaimExpiryDays.Value))));
+            parts.Add(Heading("help.h_more") + "\n" + L.T("help.more") + (admin ? "\n" + L.T("help.admin") : ""));
+            parts.Add($"<align=center><i><{Accent}>" + L.T("help.slogan") + "</color></i></align>");
             return Window(parts);
         }
 
         private static string Property(ulong me, Claim mine, Role myRole)
         {
             var own = new List<string> { Heading("help.h_property") };
-            if (mine == null) own.Add(L.T("help.yours_none"));
+            if (mine == null) own.Add(L.T("help.yours_none", ("anchor", A)));
             else
             {
                 own.Add(L.T("help.yours", ("claim", mine.DisplayName), ("w", $"{mine.Width:0}"), ("d", $"{mine.Depth:0}"),
                     ("role", L.RoleShort(mine, myRole))));
+                string guests = Names(mine.GuestIds(), MostNames);
                 if (mine.IsServerOwned) own.Add(L.T("server.rules"));
-                else
-                {
-                    var guests = new List<string>();
-                    foreach (var m in mine.Members) guests.Add(m.Name);
-                    own.Add(L.T("help.guests", ("guests", guests.Count > 0 ? string.Join(", ", guests) : "–")));
-                }
+                else if (guests != null) own.Add(L.T("help.guests", ("guests", guests)));
             }
-            if (Identity.IsValidSteamId(me))
-            {
-                var friends = new List<string>();
-                foreach (var f in Plugin.Store.Friends.Of(me)) friends.Add(World.NameOf(f));
-                own.Add(L.T("help.friends", ("friends", friends.Count > 0 ? string.Join(", ", friends) : "–")));
-            }
+            string friends = Names(Plugin.Store.Friends.Of(me), MostNames);
+            if (friends != null) own.Add(L.T("help.friends", ("friends", friends)));
             return string.Join("\n", own);
+        }
+
+        private const int MostNames = 8;
+
+        public static string Names(IEnumerable<ulong> ids, int most = int.MaxValue)
+        {
+            var names = new List<string>();
+            foreach (var id in ids) names.Add(World.NameOf(id));
+            if (names.Count > most)
+            {
+                int more = names.Count - most;
+                names.RemoveRange(most, more);
+                names.Add("+" + more);
+            }
+            return names.Count > 0 ? string.Join(", ", names) : null;
         }
 
         private static string Map(SiteMap.Mark[,] map) =>
             SiteMap.Text(map) + "\n<align=center>" +
             L.T("help.map_legend", ("yours", $"<{SiteMap.Yours}>"), ("white", $"<{SiteMap.White}>"),
                 ("friends", $"<{SiteMap.Friend}>"), ("others", $"<{SiteMap.Other}>"), ("end", "</color>")) +
-            $"\n<i><{Muted}>" + L.T("help.map_scale", ("m", $"{SiteMap.Cell:0}")) + "</color></i></align>";
+            "\n" + Remark("help.map_scale", ("m", $"{SiteMap.Cell:0}")) + "</align>";
 
         private static string Window(List<string> parts)
         {
             var sections = new List<string>();
-            foreach (var p in parts)
-                if (!string.IsNullOrEmpty(p)) sections.Add(p.Trim('\n').Replace('\n', WindowParts.VerticalTab));
+            foreach (var p in parts) sections.Add(p.Trim('\n').Replace('\n', WindowParts.VerticalTab));
             return "<size=90%><align=left>" + string.Join("\n", sections) + "</align></size>";
         }
 
-        private const string Accent = "#F5A623";
-        private const string Danger = "#FF5A4F";
-        private const string Command = "#7FD3FF";
-        private const string Good = "#8FD16A";
-        private const string Muted = "#9AA0A6";
+        private const string Accent = "#FA2";
+        private const string Danger = "#F54";
+        private const string Command = "#7DF";
+        private const string Good = "#8D6";
+        private const string Muted = "#9AA";
 
         private static string Heading(string key) => $"<{Accent}><b>" + L.T(key) + "</b></color>";
 
         private static string Title(string text) => $"<align=center><size=115%><b><{Danger}>" + text + "</color></b></size></align>";
 
+        private static string Remark(string key, params (string Name, object Value)[] args) => $"<i><{Muted}>" + L.T(key, args) + "</color></i>";
+
         private static readonly System.Text.RegularExpressions.Regex CommandPattern = new System.Text.RegularExpressions.Regex(
-            @"/claim(?: (?:help|check|show|find|info|add|yes|remove|name|owner|delete|take|pin|list|status))?" +
-            @"(?: (?:<[^<>]+>|\[[^\]]+\]|\d+(?:–\d+)?|gast|guest|off|aus))*");
+            @"/claim(?: (?:help|check|friend|guest|yes|remove|find|take|name|owner|delete|pin|info|list|status))?(?: (?:<[^<>]+>|\[[^\]]+\]|\d+|off|aus))*");
 
         public static string Style(string text) =>
             string.IsNullOrEmpty(text) ? text : CommandPattern.Replace(text, m => $"<{Command}>" + m.Value + "</color>");
@@ -171,14 +146,6 @@ namespace Verboten.Game
             System.Text.RegularExpressions.Regex.Replace(
                 (text ?? "").Replace(WindowParts.VerticalTab, '\n').Replace(WindowParts.LineSeparator, '\n'),
                 "</?(b|i|align|size|indent|line-indent|line-height|mark|mspace|color)(=[^>]*)?>|<#[0-9A-Fa-f]{3,8}>", "");
-
-        public static string TakenOver(Claim c) => Join(
-            $"<b><{Good}>" + L.T("takenover.title", ("claim", c.DisplayName)) + "</color></b>\n" +
-            L.T("takenover.size", ("w", $"{c.Width:0}"), ("d", $"{c.Depth:0}")),
-            L.T("takenover.add") + "\n" +
-            L.T("takenover.grow"),
-            Expiry,
-            L.T("more"));
 
         public static string Refused(string reason, string hint) => Join(
             L.T("refused", ("anchor", A), ("reason", reason)) + (hint != null ? "\n" + hint : ""),
@@ -197,8 +164,6 @@ namespace Verboten.Game
             $"<b><{Accent}>" + L.T("handover.title", ("player", from), ("claim", c.DisplayName)) + "</color></b>\n" +
             L.T("invite.answer", ("min", minutes)),
             c.IsServerOwned ? L.T("handover.text_server", ("max", maxClaims)) : L.T("handover.text", ("old", c.OwnerName), ("max", maxClaims)));
-
-        public static string CheatsDisabled => L.T("cheats.disabled");
 
         private static string Join(params string[] paragraphs)
         {
