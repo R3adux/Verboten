@@ -32,12 +32,13 @@ Strangers can stare at your base all day. Touching it is verboten. And no, a hac
 /claim check           can I build here? shows the borders too
 /claim guest <name>    may open your doors
 /claim friend <name>   may do everything, both ways
+                       no name needed if they're standing next to you
 /claim yes             accept a friendship
 /claim remove <name>   ends it again
 /claim pin <code>      IP servers: keeps your bases yours
 ```
 
-Part of the name is enough and typos are fine. Without a name you get whoever is standing next to you.
+Part of the name is enough and typos are fine.
 
 ![The help window with the map](docs/workshop/hilfe.png)
 
