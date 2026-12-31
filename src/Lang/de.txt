@@ -35,6 +35,9 @@ Besitzer (alles)
 [role.friend]
 Freund (alles außer Leute ein- und austragen)
 
+[role.builder]
+Mitbauer (in dieser Basis alles außer Leute ein- und austragen)
+
 [role.guest]
 Gast (darf Türen öffnen – sonst nichts)
 
@@ -111,6 +114,9 @@ Verboten: Diese SteamID ist bereits auf dem Server. Waren Sie das selbst, warten
 [join.host_id]
 Verboten: Ihr Spiel meldet sich mit der SteamID des Hosts an. Zwei Spieler können sich keine teilen.
 
+[join.stuck]
+Verboten: Ihr Beitritt hing fest und hat alle aufgehalten, deshalb wurde die Verbindung getrennt. Bitte treten Sie noch einmal bei.
+
 # ---------------------------------------------------------------- Erklärungen (Fenster)
 
 [guide.hint]
@@ -122,9 +128,13 @@ Ihr Grundstück steht ab sofort unter Schutz: {claim}
 [created.size]
 {w} x {d} m – die Grenze ist 30 Sekunden lang markiert.
 
+[created.shared]
+Hat hier mitgebaut und darf in dieser Basis weiter alles: {players}. Gehört jemand nicht dazu? /claim remove <Name>
+
 [created.share]
 Jemandem Ihre Türen öffnen: /claim guest <Name>
 Alles mit jemandem teilen: /claim friend <Name>
+Steht jemand neben Ihnen, geht es ohne Namen.
 
 [pin.tip]
 Tipp: /claim pin <Code> (bis {max} Zeichen) – damit bleibt Ihr Grundstück Ihres, selbst wenn jemand Ihre Identität fälscht.
@@ -152,16 +162,13 @@ Dieser Server schützt jetzt Basen, Ihre aber noch nicht.
 {w} x {d} m um die {anchor} bei ({x}, {z})
 
 [first.meaning]
-Alles, was Sie dort gebaut haben, gehört nur Ihnen, auch wenn Sie offline sind.
+Fremde können dort nichts mehr nehmen, ändern oder kaputt machen, auch wenn Sie offline sind.
 
 [first.show]
 Grenze ansehen: /claim check
 
 [first.refused]
 Die {anchor} bei ({x}, {z}) hat kein Grundstück: {reason}
-
-[first.shared]
-Hier baut oder wohnt auch {player}. Gehören Sie zusammen, bieten Sie erst die Freundschaft an: /claim friend <Name>. Danach die {anchor} abbauen und wieder aufstellen.
 
 # ---------------------------------------------------------------- Grundstücke: anlegen, mitwachsen
 
@@ -184,7 +191,20 @@ Sie besitzen bereits {max} Grundstücke – mehr sind nicht erlaubt. Geben Sie e
 Dies ist das herrenlose Grundstück von {owner} – Sie können es übernehmen.
 
 [eval.foreign]
-Hier stehen Bauteile von {player}. Fremde Basen kann man nicht anmelden. Bauen Sie gemeinsam, bieten Sie erst die Freundschaft an: /claim friend {player}. Danach die {anchor} abbauen und wieder aufstellen.
+{player} hat das meiste hier gebaut und muss erst zustimmen. Steht hier eine {anchor}, wird von selbst gefragt.
+
+[shared.asked]
+Ihre {anchor} steht, aber {player} hat das meiste hier gebaut und muss erst zustimmen. Gefragt wird sofort oder beim nächsten Besuch. Nach dem /claim yes gehört die Basis Ihnen und ist geschützt. Lassen Sie die {anchor} stehen.
+
+[shared.title]
+{player} möchte die Basis anmelden, die Sie gebaut haben.
+
+[shared.question]
+Zustimmen: /claim yes (innerhalb von {min} Minuten). Dann gehört sie {player}, und Sie dürfen dort weiter alles.
+Soll es Ihre sein? Stellen Sie selbst eine {anchor} auf.
+
+[shared.notice]
+{owner} hat Ihre gemeinsame Basis angemeldet: „{claim}“. Sie dürfen dort weiter alles.
 
 [eval.ok]
 Ihre Basis kann hier geschützt werden.
@@ -362,11 +382,12 @@ Beim Ausführen ist ein Fehler aufgetreten (siehe Server-Log).
 
 [help.roles]
 Freunde: alles, auf beiden Seiten
+Mitbauer: alles in der gemeinsamen Basis
 Gäste: in allen Ihren Basen Türen öffnen, sonst nichts
 Alle anderen: gucken ja, anfassen nein
 
 [help.expiry]
-Geschützt, solange Sie oder ein Freund alle {days} echten Tage vorbeischauen. Danach ist es herrenlos, jeder darf es übernehmen.
+Geschützt, solange Sie, Freunde oder Mitbauer alle {days} echten Tage vorbeischauen. Danach ist es herrenlos, jeder darf es übernehmen.
 
 [info.need_inside]
 Für /claim info bitte auf dem Grundstück stehen.
@@ -378,7 +399,7 @@ Sie befinden sich auf keinem Grundstück.
   Sie: {role}
 
 [info.expiry]
-  Bleibt geschützt, solange der Besitzer oder ein Freund mindestens alle {days} echten Tage vorbeischaut.
+  Bleibt geschützt, solange der Besitzer, ein Freund oder ein Mitbauer mindestens alle {days} echten Tage vorbeischaut.
 
 [info.server]
   Bleibt dauerhaft geschützt: Grundstücke des Servers verfallen nie.
@@ -419,6 +440,9 @@ offline
 [list.host]
 Sie sind dort Gast
 
+[list.shared]
+Sie sind dort Mitbauer
+
 [usage.friend]
 Alles teilen, gegenseitig: /claim friend <Nummer>
 
@@ -426,7 +450,7 @@ Alles teilen, gegenseitig: /claim friend <Nummer>
 Nur Türen öffnen: /claim guest <Nummer>
 
 [usage.remove]
-Freundschaft oder Gast-Eintrag beenden: /claim remove <Nummer>
+Getrennte Wege gehen: /claim remove <Nummer>
 
 [usage.owner]
 Ihr Grundstück übergeben: /claim owner <Nummer>
@@ -454,6 +478,9 @@ Sie und {player} sind bereits befreundet.
 
 [guest.is_friend]
 {player} ist Ihr Freund und darf Ihre Türen ohnehin öffnen. Nur noch Türen? Erst /claim remove {player}, dann /claim guest {player}.
+
+[guest.is_builder]
+An „{claim}“ hat {player} mitgebaut und darf dort alles. Nur noch Türen? Erst /claim remove {player}, dann /claim guest {player}.
 
 [friends.done]
 Sie und {player} sind jetzt Freunde: Jeder darf auf allen Grundstücken des anderen alles – außer Leute ein- oder austragen.
@@ -502,6 +529,9 @@ Sie und {player} gehen ab sofort getrennte Wege: Keiner von Ihnen hat mehr Recht
 
 [remove.notify]
 {by} geht ab sofort getrennte Wege mit Ihnen: Keiner von Ihnen hat mehr Rechte in den Basen des anderen.
+
+[remove.stays]
+Sie und {player} gehen ab sofort getrennte Wege. Nur auf „{claim}“ bleibt alles, wie es ist: Dort haben Sie beide viel gebaut, und das lässt sich nicht trennen.
 
 [name.usage]
 Verwendung: /claim name <Name>   (höchstens {max} Zeichen)
@@ -595,6 +625,9 @@ In dieser Welt gibt es keine Grundstücke.
 
 [describe.abandoned]
  [HERRENLOS]
+
+[describe.builders]
+  Mitbauer: {list}
 
 [describe.friends]
   Freunde: {list}
@@ -693,6 +726,9 @@ Verboten – Hausordnung
 [help.yours_none]
 Noch keins. Bauen Sie eine {anchor}, und Ihre Basis ist geschützt.
 
+[help.builders]
+Mitbauer: {builders}
+
 [help.guests]
 Gäste: {guests}
 
@@ -700,7 +736,7 @@ Gäste: {guests}
 Ihre Freunde: {friends}
 
 [help.map_legend]
-{yours}Ihres{end}   {friends}Freunde{end}   {white}Gäste{end}   {others}Fremde{end}
+{yours}Ihres   {friends}Freunde   {white}Gäste   {others}Fremde{end}
 
 [help.map_scale]
 . Grundstück  # Bau  • Spieler  X Sie  (1 Zeichen = {m} m)
@@ -718,8 +754,8 @@ Wer darf was
 Größe
 
 [help.size]
-Ein Grundstück umfasst, was Sie und Ihre Freunde rund um Ihre {anchor} gebaut haben, plus 5 m. Es wächst mit, bis {max}.
-<b>Mehr Fläche:</b> eine weitere {anchor} an den Rand bauen (höchstens {count} Grundstücke).
+Ein Grundstück umfasst die Basis um Ihre {anchor}, plus 5 m. Es wächst mit, bis {max}.
+<b>Mehr Fläche:</b> noch eine {anchor} an den Rand bauen (höchstens {count} Grundstücke).
 <b>Nicht möglich:</b> näher als {landing} m an der Landezone oder {gap} m an einer fremden Basis.
 
 [help.h_expiry]
@@ -733,7 +769,7 @@ Befehle
 /claim guest <Name> – darf Ihre Türen öffnen
 /claim friend <Name> – darf alles, gegenseitig
 /claim remove <Name> – beendet das wieder
-Ein Teil des Namens genügt.
+Ein Teil des Namens genügt. Steht jemand neben Ihnen, geht es ohne.
 
 [help.h_more]
 Weitere Befehle
@@ -755,6 +791,9 @@ Besitzer
 
 [role_short.friend]
 Freund
+
+[role_short.builder]
+Mitbauer
 
 [role_short.guest]
 Gast

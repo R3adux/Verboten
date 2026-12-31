@@ -54,10 +54,18 @@ namespace Verboten.Game
         public static string Created(ClaimActions.Result result, string pinTip) => Join(
             $"<b><{Good}>" + L.T(result.TookOver ? "takenover.title" : "created.title", ("claim", result.Claim.DisplayName)) + "</color></b>\n" +
             L.T("created.size", ("w", $"{result.Claim.Width:0}"), ("d", $"{result.Claim.Depth:0}")),
+            SharedWith(result.Claim),
             L.T("created.share") + "\n" +
             L.T("more"),
             result.Note,
             pinTip);
+
+        public static string SharedWith(Claim claim) =>
+            claim.Builders.Count > 0 ? L.T("created.shared", ("players", Names(claim.Builders, MostNames))) : null;
+
+        public static string SharedQuestion(string from, int minutes) => Join(
+            $"<b><{Accent}>" + L.T("shared.title", ("player", from)) + "</color></b>",
+            L.T("shared.question", ("min", minutes), ("player", from), ("anchor", A)));
 
         public static string Help(ulong me, Claim mine, Role myRole, bool admin, int page, SiteMap.Mark[,] map = null)
         {
@@ -87,6 +95,8 @@ namespace Verboten.Game
             {
                 own.Add(L.T("help.yours", ("claim", mine.DisplayName), ("w", $"{mine.Width:0}"), ("d", $"{mine.Depth:0}"),
                     ("role", L.RoleShort(mine, myRole))));
+                string builders = Names(mine.Builders.FindAll(id => id != me), MostNames);
+                if (builders != null) own.Add(L.T("help.builders", ("builders", builders)));
                 string guests = Names(mine.GuestIds(), MostNames);
                 if (mine.IsServerOwned) own.Add(L.T("server.rules"));
                 else if (guests != null) own.Add(L.T("help.guests", ("guests", guests)));

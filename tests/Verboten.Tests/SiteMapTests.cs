@@ -100,6 +100,36 @@ namespace Verboten.Tests
         }
 
         [Fact]
+        public void BasesBuiltTogether_LookLikeFriends_ForEveryoneInvolved()
+        {
+            var shared = Make.Claim(1f, 1f, 10f, Stan);
+            shared.Builders.AddRange(new[] { Me, Gina });
+            var map = Around(1f, 1f, new[] { shared },
+                buildings: new[] { (5f, 1f, Stan), (7f, 1f, Gina), (15f, 1f, Gina), (5f, 5f, 7UL) },
+                players: new[] { (1f, 5f, Stan), (1f, 15f, Gina), (1f, 19f, 7UL) });
+            Assert.Equal(new Mark(What.Claim, Whose.Friend), map[Mid - 3, Mid]);
+            Assert.Equal(new Mark(What.Building, Whose.Friend), map[Mid, Mid - 2]);
+            Assert.Equal(new Mark(What.Building, Whose.Friend), map[Mid, Mid - 3]);
+            Assert.Equal(new Mark(What.Building, Whose.Other), map[Mid, Mid - 7]);
+            Assert.Equal(new Mark(What.Building, Whose.Other), map[Mid + 2, Mid - 2]);
+            Assert.Equal(new Mark(What.Player, Whose.Friend), map[Mid + 2, Mid]);
+            Assert.Equal(new Mark(What.Player, Whose.Friend), map[Mid + 7, Mid]);
+            Assert.Equal(new Mark(What.Player, Whose.Other), map[Mid + 9, Mid]);
+        }
+
+        [Fact]
+        public void YourOwnBase_StaysYours_YourCoBuildersLookLikeFriends()
+        {
+            var mine = Mine(1f, 1f, 10f, Gina);
+            mine.Builders.Add(Stan);
+            var map = Around(1f, 1f, new[] { mine }, buildings: new[] { (5f, 1f, Stan) }, players: new[] { (1f, 5f, Stan), (1f, 7f, Gina) });
+            Assert.Equal(new Mark(What.Claim, Whose.Yours), map[Mid - 3, Mid]);
+            Assert.Equal(new Mark(What.Building, Whose.Friend), map[Mid, Mid - 2]);
+            Assert.Equal(new Mark(What.Player, Whose.Friend), map[Mid + 2, Mid]);
+            Assert.Equal(new Mark(What.Player, Whose.Guest), map[Mid + 3, Mid]);
+        }
+
+        [Fact]
         public void Claim_FillsTheCellsWhereAFrameWouldLieInIt()
         {
             Assert.Equal(25, Count(Around(1f, 21f, new[] { Make.Claim(5f, 5f, 5f, Stan) }), What.Claim));

@@ -12,6 +12,12 @@ namespace Verboten.Core
         [XmlAttribute] public ulong SteamId;
     }
 
+    public sealed class WaitingAnchor
+    {
+        [XmlAttribute] public long AnchorId;
+        [XmlAttribute] public ulong Player;
+    }
+
     [XmlRoot("Verboten")]
     public sealed class ClaimFile
     {
@@ -20,11 +26,13 @@ namespace Verboten.Core
         [XmlAttribute] public int Format = CurrentFormat;
         [XmlAttribute] public long ServerMinutes;
         [XmlAttribute] public bool BuildersKnown;
+        [XmlAttribute] public bool SharedKnown;
         [XmlElement("Claim")] public List<Claim> Claims = new List<Claim>();
         [XmlElement("Friendship")] public List<Friendship> Friendships = new List<Friendship>();
         [XmlElement("Guest")] public List<GuestEntry> Guests = new List<GuestEntry>();
         [XmlElement("Player")] public List<KnownPlayer> Players = new List<KnownPlayer>();
         [XmlElement("Robot")] public List<RobotOwner> Robots = new List<RobotOwner>();
+        [XmlElement("Waiting")] public List<WaitingAnchor> Waiting = new List<WaitingAnchor>();
 
         private static readonly XmlSerializer Serializer = new XmlSerializer(typeof(ClaimFile));
 
@@ -53,6 +61,7 @@ namespace Verboten.Core
             if (file.Guests == null) file.Guests = new List<GuestEntry>();
             if (file.Players == null) file.Players = new List<KnownPlayer>();
             if (file.Robots == null) file.Robots = new List<RobotOwner>();
+            if (file.Waiting == null) file.Waiting = new List<WaitingAnchor>();
             return file;
         }
 

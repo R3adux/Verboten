@@ -10,7 +10,7 @@ namespace Verboten
     {
         public const string Guid = "verboten.stationeers";
         public const string Name = "Verboten";
-        public const string Version = "1.1.0";
+        public const string Version = "1.2.0";
 
         internal static ManualLogSource Log;
         internal static Settings Settings;
@@ -35,6 +35,7 @@ namespace Verboten
             {
                 _harmony = new Harmony(Guid);
                 Register("sender check", Game.SenderContext.Register);
+                Register("joining", Game.JoinWatch.Register);
                 Register("persistence", Game.Persistence.Register);
                 Register("commands", Game.CommandEntry.Register);
                 Register("remote chat", Game.RemoteChat.Register);
@@ -61,6 +62,7 @@ namespace Verboten
             try
             {
                 Game.SenderContext.Tick();
+                Game.JoinWatch.Tick();
                 Game.Upkeep.Tick();
                 Game.Notify.Tick();
                 Game.Trespass.Tick();
@@ -68,6 +70,7 @@ namespace Verboten
                 Game.Flares.Tick();
                 Game.Throws.Tick();
                 Game.Payloads.Tick();
+                Game.LostThings.Tick();
             }
             catch (Exception ex) { Log.LogError($"Update failed: {ex}"); }
         }

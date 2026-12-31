@@ -88,6 +88,7 @@ namespace Verboten.Core
         [XmlAttribute] public int AbsentMinutes;
 
         [XmlElement("Member")] public List<ClaimMember> Members = new List<ClaimMember>();
+        [XmlElement("Builder")] public List<ulong> Builders = new List<ulong>();
         [XmlElement("Incident")] public List<Incident> Incidents = new List<Incident>();
 
         [XmlIgnore] public Friendships Friends = Friendships.None;
@@ -136,7 +137,14 @@ namespace Verboten.Core
             if (steamId == OwnerId) return Role.Owner;
             if (IsServerOwned) return IsServerAdmin(steamId) ? Role.Owner : Role.Guest;
             if (Friends != null && Friends.Are(OwnerId, steamId)) return Role.Friend;
+            if (Builders.Contains(steamId)) return Role.Builder;
             return FindMember(steamId) != null || (Friends != null && Friends.IsGuest(OwnerId, steamId)) ? Role.Guest : Role.None;
+        }
+
+        public bool IsOurs(ulong steamId)
+        {
+            var role = RoleOf(steamId);
+            return role == Role.Owner || role == Role.Friend || role == Role.Builder;
         }
 
         public List<ulong> GuestIds()
@@ -157,7 +165,7 @@ namespace Verboten.Core
             if (Friends != null)
                 foreach (var f in Friends.Of(OwnerId))
                     if (isOnline(f)) return true;
-            return false;
+            return Builders.Exists(b => isOnline(b));
         }
 
         public void AddIncident(long minute, string text)
@@ -183,6 +191,7 @@ namespace Verboten.Core
             copy.Members = new List<ClaimMember>();
             foreach (var m in Members)
                 copy.Members.Add(new ClaimMember { SteamId = m.SteamId, Role = m.Role, Name = m.Name });
+            copy.Builders = new List<ulong>(Builders);
             copy.Incidents = new List<Incident>();
             foreach (var i in Incidents)
                 copy.Incidents.Add(new Incident { Minute = i.Minute, Text = i.Text });

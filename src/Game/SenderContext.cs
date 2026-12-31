@@ -270,6 +270,11 @@ namespace Verboten.Game
                 }
 
                 long sender = _connection;
+                if (Client.Find(sender) is Client already)
+                {
+                    Plugin.Log.LogInfo($"{already.ToStringNameAndId()} is in already; a second sign-in over the same connection as '{name}' ({msg.ClientId}) was ignored.");
+                    return false;
+                }
                 string problem = Check(sender, msg, out var method, out string forPlayer);
                 if (problem != null)
                 {

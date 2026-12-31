@@ -125,7 +125,7 @@ namespace Verboten.Core
             var keep = new List<(float X, float Z, float Distance)>();
             if (blocked != null)
                 foreach (var b in blocked)
-                    keep.Add((b.X, b.Z, claim.Near(b.X, b.Z, Zone) ? 0f : Zone));
+                    if (!claim.Contains(b.X, b.Z)) keep.Add((b.X, b.Z, claim.Near(b.X, b.Z, Zone) ? 0f : Zone));
 
             Dictionary<string, float> closer = null;
             foreach (var o in activeOthers)
@@ -297,6 +297,52 @@ namespace Verboten.Core
         public static bool ShrinkToClear(Claim abandoned, Claim other) =>
             Apart(abandoned, other) ||
             ShrinkToClear(abandoned, other.MinX, other.MaxX, other.MinZ, other.MaxZ, Math.Max(GapBetween(abandoned, other), 0.001f));
+
+        public static Claim CutOut(Claim claim, IReadOnlyList<(float X, float Z)> theirs, IReadOnlyList<(float X, float Z)> ours, int lessThan)
+        {
+            Claim best = null;
+            int fewest = lessThan;
+            for (int way = 0; way < 5; way++)
+            {
+                var cut = way < 4 ? CutEdge(claim, way, theirs) : CutEach(claim, theirs);
+                if (cut == null) continue;
+                int lost = 0;
+                foreach (var (x, z) in ours)
+                    if (claim.Contains(x, z) && !cut.Contains(x, z)) lost++;
+                if (lost > fewest || (lost == fewest && (best == null || cut.Width * cut.Depth <= best.Width * best.Depth))) continue;
+                best = cut;
+                fewest = lost;
+            }
+            return best;
+        }
+
+        private static Claim CutEdge(Claim claim, int edge, IReadOnlyList<(float X, float Z)> theirs)
+        {
+            bool up = edge % 2 == 0;
+            float anchor = edge < 2 ? claim.AnchorX : claim.AnchorZ, value = GetEdge(claim, edge);
+            foreach (var (x, z) in theirs)
+            {
+                if (!claim.Contains(x, z)) continue;
+                float at = edge < 2 ? x : z;
+                value = up ? Math.Min(value, at - 0.01f) : Math.Max(value, at + 0.01f);
+            }
+            if ((up ? value - anchor : anchor - value) < MinReach) return null;
+            var cut = claim.Clone();
+            SetEdge(cut, edge, value);
+            return cut;
+        }
+
+        private static Claim CutEach(Claim claim, IReadOnlyList<(float X, float Z)> theirs)
+        {
+            var cut = claim.Clone();
+            var farthestFirst = new List<(float X, float Z)>(theirs);
+            farthestFirst.Sort((a, b) => FromAnchor(claim, b).CompareTo(FromAnchor(claim, a)));
+            foreach (var (x, z) in farthestFirst)
+                if (!ShrinkToClear(cut, x, x, z, z, 0f)) return null;
+            return cut;
+        }
+
+        private static float FromAnchor(Claim c, (float X, float Z) p) => Math.Max(Math.Abs(p.X - c.AnchorX), Math.Abs(p.Z - c.AnchorZ));
 
         public static float GapBetween(Claim a, Claim b) => MayTouch(a, b) ? 0f : Gap;
 

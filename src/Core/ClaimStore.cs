@@ -34,6 +34,8 @@ namespace Verboten.Core
                 if (c.Members == null) c.Members = new List<ClaimMember>();
                 c.Members.RemoveAll(m => m == null);
                 foreach (var m in c.Members) m.Role = Role.Guest;
+                if (c.Builders == null) c.Builders = new List<ulong>();
+                c.Builders.RemoveAll(id => id == 0 || id == c.OwnerId);
                 if (c.Incidents == null) c.Incidents = new List<Incident>();
                 if (string.IsNullOrEmpty(c.Id)) c.Id = Guid.NewGuid().ToString("N");
                 _claims.Add(c);

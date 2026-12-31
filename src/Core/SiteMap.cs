@@ -53,8 +53,14 @@ namespace Verboten.Core
                 foreach (var c in claims)
                     if (c != null) all.Add(c);
             var guests = new HashSet<ulong>(friends.GuestsOf(me));
+            var partners = new HashSet<ulong>();
             foreach (var c in all)
+            {
                 if (c.OwnerId == me) guests.UnionWith(c.GuestIds());
+                if (c.OwnerId != me && c.RoleOf(me) != Role.Builder) continue;
+                partners.Add(c.OwnerId);
+                partners.UnionWith(c.Builders);
+            }
 
             var map = new Mark[Size, Size];
             int ci = CellOf(x), cj = CellOf(z);
@@ -70,19 +76,24 @@ namespace Verboten.Core
 
             Whose Of(ulong id, bool player) =>
                 id == me ? Whose.Yours
-                : friends.Are(me, id) ? Whose.Friend
+                : friends.Are(me, id) || (player && partners.Contains(id)) ? Whose.Friend
                 : player && guests.Contains(id) ? Whose.Guest
                 : Whose.Other;
 
             foreach (var c in all)
             {
-                var whose = Of(c.OwnerId, false);
+                var whose = c.RoleOf(me) == Role.Builder ? Whose.Friend : Of(c.OwnerId, false);
                 for (int i = ci - Half; i <= ci + Half; i++)
                     for (int j = cj - Half; j <= cj + Half; j++)
                         if (c.Contains(Middle(i), Middle(j))) Put(i, j, What.Claim, whose);
             }
             if (buildings != null)
-                foreach (var b in buildings) Put(CellOf(b.X), CellOf(b.Z), What.Building, Of(b.Owner, false));
+                foreach (var b in buildings)
+                {
+                    var whose = Of(b.Owner, false);
+                    if (whose == Whose.Other && all.Exists(c => !c.IsServerOwned && c.Contains(b.X, b.Z) && c.IsOurs(me) && c.IsOurs(b.Owner))) whose = Whose.Friend;
+                    Put(CellOf(b.X), CellOf(b.Z), What.Building, whose);
+                }
             if (players != null)
                 foreach (var p in players)
                     if (p.Id != me) Put(CellOf(p.X), CellOf(p.Z), What.Player, Of(p.Id, true));

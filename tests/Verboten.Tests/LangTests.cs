@@ -118,7 +118,7 @@ namespace Verboten.Tests
                 foreach (Match m in Regex.Matches(File.ReadAllText(file), pattern))
                     if (!m.Groups[1].Value.EndsWith(".")) used.Add(m.Groups[1].Value);
             foreach (var d in new[] { "north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west" }) used.Add("dir." + d);
-            foreach (var r in new[] { "owner", "friend", "guest", "none" }) { used.Add("role." + r); used.Add("role_short." + r); }
+            foreach (var r in new[] { "owner", "friend", "builder", "guest", "none" }) { used.Add("role." + r); used.Add("role_short." + r); }
             foreach (var w in new[] { "attack", "drop", "build", "take", "dig", "use", "other", "link", "land", "hazard" }) { used.Add("denied." + w); used.Add("incident." + w); }
             used.Add("denied.delivery");
             foreach (var u in new[] { "friend", "guest", "remove", "owner", "pin" }) used.Add("usage." + u);

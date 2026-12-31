@@ -12,18 +12,19 @@ Strangers can stare at your base all day. Touching it is verboten. And no, a hac
 
    ![Border flares around a base](docs/workshop/fackeln.gif)
 
-2. Friends can do everything you can, on your bases and theirs. Only adding or removing people stays with the owner. If one of you ends the friendship, it ends for both.
-3. Guests can open the doors at all your bases. That's it.
-4. Strangers can walk in and look around as long as they like, but doors stay shut for them. Flares at the border and a line in the chat tell them whose base it is. If someone gets locked in, they leave the server, join again and stand outside.
-5. Inside your claim strangers can't build, tear down, open crates, use machines, dig, touch your animals or shoot. They can't drag you out of bed or take your suit while you're asleep either. Junk they throw over the fence lands back at their feet and you get told who tried what.
+2. You can build a base together first and put the autolathe up last. It covers what all of you built, and everyone with at least 5 parts in it can keep doing everything there. If most of it was built by someone else, they get asked first.
+3. Friends can do everything you can, on your bases and theirs. Only adding or removing people stays with the owner. If one of you ends the friendship, it ends for both.
+4. Guests can open the doors at all your bases. That's it.
+5. Strangers can walk in and look around as long as they like, but doors stay shut for them. Flares at the border and a line in the chat tell them whose base it is. If someone gets locked in, they leave the server, join again and stand outside.
+6. Inside your claim strangers can't build, tear down, open crates, use machines, dig, touch your animals or shoot. They can't drag you out of bed or take your suit while you're asleep either. Junk they throw over the fence lands back at their feet and you get told who tried what.
 
    ![A grenade thrown over the fence lands back](docs/workshop/granate.gif)
 
-6. Fire and gas are off limits too. Strangers and guests can't light flares, weld, arm grenades, use extinguishers or open tanks in your base, and their jetpacks let no gas out. Anything else they bring gets switched off, except suit, helmet, lights, tablet and tools.
-7. Explosions don't hurt your claim, no matter who blew what up. Only your own machines going boom inside your base can still wreck it.
-8. Griefing from outside doesn't work either. Strangers can't hook a microwave pylon into your grid, land a rocket on your launch mount or drop a delivery into your base.
-9. Strangers have to keep their claims 10 m away from yours, and nobody gets to claim the landing zone.
-10. If you and your friends don't show up for 7 days of server time, your base turns derelict and anyone can take it over. Come back before someone grabs it and it stays yours.
+7. Fire and gas are off limits too. Strangers and guests can't light flares, weld, arm grenades, use extinguishers or open tanks in your base, and their jetpacks let no gas out. Anything else they bring gets switched off, except suit, helmet, lights, tablet and tools.
+8. Explosions don't hurt your claim, no matter who blew what up. Only your own machines going boom inside your base can still wreck it.
+9. Griefing from outside doesn't work either. Strangers can't hook a microwave pylon into your grid, land a rocket on your launch mount or drop a delivery into your base.
+10. Strangers have to keep their claims 10 m away from yours, and nobody gets to claim the landing zone.
+11. If you and your friends don't show up for 7 days of server time, your base turns derelict and anyone can take it over. Come back before someone grabs it and it stays yours.
 
 ![Befehle · commands](docs/workshop/befehle.png)
 
@@ -64,8 +65,8 @@ Admins can rename, delete, hand over and list all bases and reset PINs. On dedic
 
 - Claims are always rectangles. A big or weirdly shaped base just gets a few, each with its own autolathe.
 - Friendships are always between two players, so a group of four needs six. Annoying, I know.
-- Old worlds work too. Every base with an autolathe is protected from the first start, nobody has to rebuild anything. Only if several of you built the same base, become friends first and put the autolathe up again.
-- Nobody can claim a base you built, even if you don't have an autolathe yet. The 7 days count there too.
+- Old worlds work too. Every base with an autolathe is protected from the first start, nobody has to rebuild anything.
+- Nobody can claim a base you built without asking you, even if you don't have an autolathe yet. The 7 days count there too.
 - Storms aren't covered. The weather can't read signs.
 - You can remove the mod any time. Claims live in their own file, your save stays as it is.
 

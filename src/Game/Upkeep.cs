@@ -80,12 +80,13 @@ namespace Verboten.Game
                     else if (++c.AbsentMinutes >= expiry)
                     {
                         c.State = ClaimState.Abandoned;
-                        Plugin.Log.LogInfo($"{c.DisplayName} abandoned: owner and friends away for {Plugin.Settings.ClaimExpiryDays.Value} days.");
+                        Plugin.Log.LogInfo($"{c.DisplayName} abandoned: owner, friends and co-builders away for {Plugin.Settings.ClaimExpiryDays.Value} days.");
                     }
                 }
                 return changed;
             });
             foreach (var c in comeBack) WelcomeBack(c, joined: false);
+            Agreement.Review();
             Markers.Update();
         }
 
@@ -163,6 +164,7 @@ namespace Verboten.Game
 
             foreach (var c in Plugin.Store.Index.Abandoned)
                 if (c.OwnerId == id) WelcomeBack(c, joined: true);
+            Agreement.Joined(id);
         }
 
         private static bool BelongsToAClaim(ulong id)

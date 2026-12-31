@@ -23,6 +23,7 @@ namespace Verboten.Core
         Guest = 1,
         Friend = 2,
         Owner = 3,
+        Builder = 4,
     }
 
     public static class Roles
@@ -32,7 +33,7 @@ namespace Verboten.Core
             switch (role)
             {
                 case Role.Owner: return Permission.All;
-                case Role.Friend: return Permission.All & ~Permission.Manage;
+                case Role.Friend: case Role.Builder: return Permission.All & ~Permission.Manage;
                 case Role.Guest: return Permission.Entry | Permission.Doors;
                 default: return Permission.None;
             }

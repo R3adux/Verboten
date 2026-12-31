@@ -138,6 +138,14 @@ namespace Verboten.Tests
         }
 
         [Fact]
+        public void OtherPlayersStructures_AlreadyInside_StopNothing()
+        {
+            var c = Make.Claim(0f, 0f, 15f);
+            Assert.True(ClaimGeometry.GrowToCover(c, 0f, 20f, 0f, 0f, new List<Claim>(), new List<LandingZone>(), new[] { (12f, 3f), (-14f, -14f) }));
+            Assert.Equal((-15f, 25f, -15f, 15f), (c.MinX, c.MaxX, c.MinZ, c.MaxZ));
+        }
+
+        [Fact]
         public void KeepsOtherPlayersBuildingsOutOfTheZone()
         {
             var c = Make.Claim(0, 0, 5);

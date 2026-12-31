@@ -14,6 +14,7 @@ namespace Verboten.Core
             public ulong From;
             public Role Role = Role.Friend;
             public ulong OwnerThen;
+            public long AnchorId;
             public float Until;
         }
 

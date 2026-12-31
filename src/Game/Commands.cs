@@ -102,7 +102,7 @@ namespace Verboten.Game
             var result = ClaimActions.Evaluate(a.SteamId, a.Name, a.Position, 0);
             if (!result.Success)
             {
-                a.Reply(L.T("check.no", ("reason", result.Message + (result.Hint != null ? " " + result.Hint : ""))));
+                a.Reply(result.Ask != 0 ? result.Message : L.T("check.no", ("reason", result.Message + (result.Hint != null ? " " + result.Hint : ""))));
                 return;
             }
             if (!result.Claim.IsActive)
@@ -141,6 +141,8 @@ namespace Verboten.Game
             string name = World.NameOf(id);
             bool added = Plugin.Store.AddGuest(a.SteamId, id);
             a.Reply(L.T("guest.done", ("player", name)));
+            foreach (var c in Plugin.Store.Index.OwnedBy(a.SteamId))
+                if (c.RoleOf(id) == Role.Builder) a.Reply(L.T("guest.is_builder", ("claim", c.DisplayName), ("player", name)));
             if (!added) return;
             Notify.Tell(id, L.T("guest.notify", ("by", a.Name)));
             Plugin.Log.LogInfo($"{a.Name} ({a.SteamId}) made {name} ({id}) a guest.");
@@ -168,19 +170,45 @@ namespace Verboten.Game
                 a.Reply(L.T("add.pending", ("player", invite.Name), ("min", left)));
                 return false;
             }
+            Remind(invite, title);
+            return true;
+        }
+
+        private static void Remind(Invitations.Invite invite, string title)
+        {
             foreach (float seconds in RemindAfter)
                 SenderContext.Later(seconds, () =>
                 {
                     if (Invites.Open(invite.Player, Time.unscaledTime) == invite) Notify.Chat(invite.Player, title + " " + L.T("invite.accept"));
                 });
+        }
+
+        public static bool AskFor(ulong player, ulong owner, long anchorId)
+        {
+            string name = World.NameOf(player), from = World.NameOf(owner);
+            var invite = new Invitations.Invite { Player = player, Name = name, From = owner, Role = Role.Builder, AnchorId = anchorId };
+            if (!Invites.Add(invite, Time.unscaledTime)) return false;
+            Remind(invite, L.T("shared.title", ("player", from)));
+            Notify.Popup(player, Texts.SharedQuestion(from, InviteMinutes));
+            Plugin.Log.LogInfo($"Asked {name} ({player}) whether {from} ({owner}) may register the base that {name} built.");
             return true;
         }
 
         private static void Yes(Actor a)
         {
             var invite = Invites.Accept(a.SteamId, Time.unscaledTime);
-            if (invite == null) { a.Reply(L.T("yes.none", ("min", InviteMinutes))); return; }
+            if (invite == null)
+            {
+                if (!Agreement.AskAgain(a.SteamId)) a.Reply(L.T("yes.none", ("min", InviteMinutes)));
+                return;
+            }
             if (invite.Role == Role.Owner) { AcceptHandover(a, invite); return; }
+            if (invite.Role == Role.Builder)
+            {
+                bool registered = Agreement.Accept(a.SteamId, invite.AnchorId, out var shared);
+                a.Reply(registered ? ClaimActions.SharedNotice(shared) : L.T("yes.none", ("min", InviteMinutes)));
+                return;
+            }
 
             ulong from = invite.From;
             string fromName = World.NameOf(from);
@@ -192,6 +220,7 @@ namespace Verboten.Game
             foreach (var c in ClaimActions.RefitBetween(a.SteamId, from))
                 Notify.Tell(c.OwnerId, L.T("add.refit", ("claim", c.DisplayName), ("player", c.OwnerId == from ? a.Name : fromName),
                     ("w", $"{c.Width:0}"), ("d", $"{c.Depth:0}")));
+            Agreement.Review();
         }
 
         private static void Remove(Actor a, string text)
@@ -207,28 +236,35 @@ namespace Verboten.Game
             bool friends = Plugin.Store.Friends.Are(a.SteamId, id);
             Plugin.Store.SetFriends(a.SteamId, id, false);
             Invites.Drop(a.SteamId, id);
-            ClaimActions.ReleaseBetween(a.SteamId, id);
-            Plugin.Log.LogInfo($"{a.Name} ({a.SteamId}) and {name} ({id}) parted" + (friends ? " – they were friends." : "."));
-            a.Reply(L.T("remove.done", ("player", name)) + (friends ? " " + L.T("release.edge", ("player", name)) : ""));
-            Notify.Tell(id, L.T("remove.notify", ("by", a.Name)) + (friends ? " " + L.T("release.edge", ("player", a.Name)) : ""));
+            var stays = new List<string>();
+            bool mine = ClaimActions.Separate(a.SteamId, id, stays), theirs = ClaimActions.Separate(id, a.SteamId, stays);
+            Plugin.Log.LogInfo($"{a.Name} ({a.SteamId}) and {name} ({id}) parted" + (friends ? " – they were friends" : "") +
+                               (stays.Count > 0 ? $"; co-builders as before on {string.Join(", ", stays)}." : "."));
+            string claims = string.Join(", ", stays);
+            a.Reply((claims.Length > 0 ? L.T("remove.stays", ("player", name), ("claim", claims)) : L.T("remove.done", ("player", name))) +
+                    (theirs ? " " + L.T("release.edge", ("player", name)) : ""));
+            Notify.Tell(id, (claims.Length > 0 ? L.T("remove.stays", ("player", a.Name), ("claim", claims)) : L.T("remove.notify", ("by", a.Name))) +
+                    (mine ? " " + L.T("release.edge", ("player", a.Name)) : ""));
         }
 
-        private static Dictionary<ulong, Role> Relations(ulong me)
+        private static Dictionary<ulong, string> Relations(ulong me)
         {
-            var relations = new Dictionary<ulong, Role>();
-            void Add(ulong id, Role role)
+            var relations = new Dictionary<ulong, string>();
+            void Add(IEnumerable<ulong> ids, string label)
             {
-                if (Identity.IsValidSteamId(id) && !relations.ContainsKey(id)) relations[id] = role;
+                foreach (var id in ids)
+                    if (id != me && Identity.IsValidSteamId(id) && !relations.ContainsKey(id)) relations[id] = label;
             }
             var people = Plugin.Store.Friends;
-            foreach (var id in people.Of(me)) Add(id, Role.Friend);
-            foreach (var id in people.GuestsOf(me)) Add(id, Role.Guest);
-            foreach (var c in Plugin.Store.Index.Claims)
-                if (c.OwnerId == me)
-                    foreach (var id in c.GuestIds()) Add(id, Role.Guest);
-            foreach (var id in people.HostsOf(me)) Add(id, Role.Owner);
-            foreach (var c in Plugin.Store.Index.Claims)
-                if (c.FindMember(me) != null) Add(c.OwnerId, Role.Owner);
+            var claims = new List<Claim>(Plugin.Store.Index.Claims);
+            var mine = claims.FindAll(c => c.OwnerId == me);
+            Add(people.Of(me), L.RoleShort(null, Role.Friend));
+            foreach (var c in mine) Add(c.Builders, L.RoleShort(null, Role.Builder));
+            Add(claims.FindAll(c => c.Builders.Contains(me)).ConvertAll(c => c.OwnerId), L.T("list.shared"));
+            Add(people.GuestsOf(me), L.RoleShort(null, Role.Guest));
+            foreach (var c in mine) Add(c.GuestIds(), L.RoleShort(null, Role.Guest));
+            Add(people.HostsOf(me), L.T("list.host"));
+            Add(claims.FindAll(c => c.FindMember(me) != null).ConvertAll(c => c.OwnerId), L.T("list.host"));
             return relations;
         }
 
@@ -307,12 +343,12 @@ namespace Verboten.Game
             Lists.Show(a.SteamId, ids, Time.unscaledTime);
         }
 
-        private static string Label(ulong id, List<ulong> shown, Dictionary<ulong, Role> relations)
+        private static string Label(ulong id, List<ulong> shown, Dictionary<ulong, string> relations)
         {
             string name = World.NameOf(id), letters = NameSearch.Letters(name);
             var marks = new List<string>();
             if (shown.Exists(other => other != id && NameSearch.Letters(World.NameOf(other)) == letters)) marks.Add(id.ToString());
-            if (relations.TryGetValue(id, out var role)) marks.Add(role == Role.Owner ? L.T("list.host") : L.RoleShort(null, role));
+            if (relations.TryGetValue(id, out string relation)) marks.Add(relation);
             if (!Online.Contains(id)) marks.Add(L.T("list.offline"));
             return marks.Count > 0 ? $"{name} ({string.Join(", ", marks)})" : name;
         }
@@ -395,10 +431,11 @@ namespace Verboten.Game
             Plugin.Store.Update(claim.Id, c =>
             {
                 c.Members.Clear();
+                c.Builders.Remove(a.SteamId);
                 c.OwnerId = a.SteamId;
                 c.OwnerName = name;
             });
-            ClaimActions.NewOwner(claim.Id, claimName, oldOwner, a.SteamId, name);
+            ClaimActions.NewOwner(claim.Id, claimName, oldOwner, a.SteamId, name, claim.Builders);
             Plugin.Log.LogInfo($"{name} ({a.SteamId}) accepted: owner of {claimName} now (was {oldName}, {oldOwner}).");
             bool community = oldOwner == Claim.ServerOwner;
             a.Reply(community ? L.T("owner.notify_server", ("claim", claimName)) : L.T("owner.notify", ("old", oldName), ("claim", claimName)));
@@ -422,10 +459,11 @@ namespace Verboten.Game
             {
                 c.OwnerId = Claim.ServerOwner;
                 c.Members.Clear();
+                c.Builders.Clear();
                 c.Incidents.Clear();
                 c.AbsentMinutes = 0;
             });
-            int moved = ClaimActions.NewOwner(claim.Id, claimName, a.SteamId, Claim.ServerOwner, L.T("server.owner"));
+            int moved = ClaimActions.NewOwner(claim.Id, claimName, a.SteamId, Claim.ServerOwner, L.T("server.owner"), claim.Builders);
             Plugin.Log.LogInfo($"{a.Name} ({a.SteamId}) gave {claimName} to the server ({moved} structure(s)).");
             a.Reply(L.T("owner.server_done", ("claim", claimName)));
         }
@@ -486,6 +524,7 @@ namespace Verboten.Game
                 L.T("describe.reach", ("n", $"{c.Reach(Side.North):0}"), ("e", $"{c.Reach(Side.East):0}"),
                     ("s", $"{c.Reach(Side.South):0}"), ("west", $"{c.Reach(Side.West):0}"), ("anchor", L.Anchor));
             if (c.IsServerOwned) { yield return "  " + L.T("server.rules"); yield break; }
+            if (c.Builders.Count > 0) yield return L.T("describe.builders", ("list", Texts.Names(c.Builders)));
             yield return L.T("describe.friends", ("list", Texts.Names(c.Friends.Of(c.OwnerId)) ?? "-"));
             yield return L.T("describe.guests", ("list", Texts.Names(c.GuestIds()) ?? "-"));
         }

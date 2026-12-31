@@ -66,7 +66,7 @@ namespace Verboten.Game
             var inside = index.At(p.x, p.z);
             if (inside != null)
             {
-                if (inside.RoleOf(builder) == Role.Owner || inside.RoleOf(builder) == Role.Friend)
+                if (inside.IsOurs(builder))
                     Notify.Chat(builder, L.T("anchor.backup", ("anchor", L.Anchor), ("claim", inside.DisplayName)));
                 ClaimActions.FollowBase(builder, p);
                 ForCommunity(anchor, builder, p);
@@ -80,13 +80,25 @@ namespace Verboten.Game
                 if (open && ClaimActions.FollowBase(builder, p, hint: false)) { ForCommunity(anchor, builder, p); Backup(builder, p); return; }
                 if (result == null) { Notify.Chat(builder, L.T("eval.limit", ("max", ClaimActions.MaxClaims))); return; }
                 Plugin.Log.LogInfo($"{AnchorName} built by {name} ({builder}): {result.Message}");
+                if (result.Ask != 0)
+                {
+                    Agreement.Wait(anchor, result.Ask);
+                    Notify.Popup(builder, L.T("shared.asked", ("anchor", L.Anchor), ("player", World.NameOf(result.Ask))));
+                    return;
+                }
                 Notify.Popup(builder, Texts.Refused(result.Message, result.Hint));
                 BorderDisplay.ShowNear(builder);
                 return;
             }
-            Plugin.Log.LogInfo($"{AnchorName} built by {name} ({builder}): {result.Message}");
-            Notify.Popup(builder, Texts.Created(result, Texts.PinTipFor(builder)));
-            BorderDisplay.ShowClaim(builder, result.Claim);
+            Announce(builder, name, result);
+        }
+
+        public static void Announce(ulong owner, string name, ClaimActions.Result result)
+        {
+            Plugin.Log.LogInfo($"{AnchorName} built by {name} ({owner}): {result.Message}" +
+                               (result.Claim.Builders.Count > 0 ? $" Built together with {Texts.Names(result.Claim.Builders)}." : ""));
+            Notify.PopupOrLater(owner, Texts.Created(result, Texts.PinTipFor(owner)));
+            if (Notify.IsHere(owner)) BorderDisplay.ShowClaim(owner, result.Claim);
         }
 
         private static readonly Dictionary<ulong, List<long>> WaitingForPin = new Dictionary<ulong, List<long>>();
@@ -289,6 +301,12 @@ namespace Verboten.Game
         {
             if (!Identity.IsValidSteamId(steamId) || string.IsNullOrEmpty(text)) return;
             if (IsHere(steamId)) Chat(steamId, text);
+            else Plugin.Players.GetOrAdd(steamId).Notices.Add(text);
+        }
+
+        public static void PopupOrLater(ulong steamId, string text)
+        {
+            if (IsHere(steamId)) Popup(steamId, text);
             else Plugin.Players.GetOrAdd(steamId).Notices.Add(text);
         }
     }

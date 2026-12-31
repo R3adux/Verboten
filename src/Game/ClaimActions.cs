@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Assets.Scripts.Objects;
 using UnityEngine;
 using Verboten.Core;
@@ -16,6 +17,7 @@ namespace Verboten.Game
             public string Hint;
             public bool TookOver;
             public string Note;
+            public ulong Ask;
 
             public static Result Fail(string message, string hint = null) => new Result { Message = message, Hint = hint };
         }
@@ -24,7 +26,7 @@ namespace Verboten.Game
 
         public static bool CanFound(ulong id) => Plugin.Store.Index.OwnedBy(id).Count < MaxClaims;
 
-        public static Result Evaluate(ulong owner, string ownerName, Vector3 at, long anchorId)
+        public static Result Evaluate(ulong owner, string ownerName, Vector3 at, long anchorId, ulong agreed = 0)
         {
             var index = Plugin.Store.Index;
             var inside = index.At(at.x, at.z);
@@ -39,13 +41,41 @@ namespace Verboten.Game
             candidate.Friends = Plugin.Store.Friends;
             var problem = ClaimGeometry.StartAround(candidate, index.Active, World.LandingZones());
             if (problem != null) return Result.Fail(L.Problem(problem) + ".", L.MoveHint(problem));
-            var foreign = World.ForeignActiveStructures(candidate.MinX, candidate.MaxX, candidate.MinZ, candidate.MaxZ, id => IsOurs(candidate, id));
-            if (foreign.Count > 0) return Result.Fail(SharedBase(World.NameOf(foreign[0].OwnerClientId)));
-            FitToBase(candidate, out string note);
+
+            var building = BuildingAt(at);
+            var others = building.BuildersBesides(owner, World.IsActivePlayer);
+            ulong most = others.Find(id => !candidate.IsOurs(id));
+            int ours = 0;
+            foreach (var id in building.Builders)
+                if (candidate.IsOurs(id)) ours += building.PartsOf(id);
+            if (most != 0 && most != agreed && SharedBase.IsSmall(ours, building.PartsOf(most)))
+            {
+                if (World.ForeignActiveStructures(candidate.MinX, candidate.MaxX, candidate.MinZ, candidate.MaxZ, candidate.IsOurs).Count > 0)
+                    return new Result { Ask = most, Message = L.T("eval.foreign", ("player", World.NameOf(most)), ("anchor", L.Anchor)) };
+                building = null;
+                others.Clear();
+            }
+            candidate.Builders = others;
+            FitToBase(candidate, out string note, building: building);
             return new Result { Success = true, Claim = candidate, Note = note, Message = L.T("eval.ok") };
         }
 
-        public static string SharedBase(string others) => L.T("eval.foreign", ("player", others), ("anchor", L.Anchor));
+        private static SharedBase BuildingAt(Vector3 at)
+        {
+            var index = Plugin.Store.Index;
+            float reach = ClaimGeometry.MaxReach;
+            var parts = new List<(float X, float Z, ulong Owner)>();
+            foreach (var s in World.StructuresIn(at.x - reach, at.x + reach, at.z - reach, at.z + reach))
+                if (index.At(s.Position.x, s.Position.z) == null) parts.Add((s.Position.x, s.Position.z, s.Owner));
+            return SharedBase.Around(at.x, at.z, parts);
+        }
+
+        public static bool BuiltTogether(ulong owner, Vector3 at)
+        {
+            foreach (var id in BuildingAt(at).Builders)
+                if (id != owner && World.IsActivePlayer(id)) return true;
+            return false;
+        }
 
         public static string QuickProblem(ulong owner, Vector3 at)
         {
@@ -59,9 +89,9 @@ namespace Verboten.Game
             return L.Problem(problem) + "." + (hint != null ? " " + hint : "");
         }
 
-        public static Result CreateFromAnchor(ulong owner, string ownerName, Vector3 at, long anchorId)
+        public static Result CreateFromAnchor(ulong owner, string ownerName, Vector3 at, long anchorId, ulong agreed = 0)
         {
-            var eval = Evaluate(owner, ownerName, at, anchorId);
+            var eval = Evaluate(owner, ownerName, at, anchorId, agreed);
             if (!eval.Success) return eval;
             if (!eval.Claim.IsActive) return TakeOver(eval.Claim, owner, ownerName, anchorId, at);
 
@@ -72,16 +102,20 @@ namespace Verboten.Game
                 list.Add(claim);
                 return true;
             });
+            foreach (var id in claim.Builders)
+                if (id != agreed && !Plugin.Store.Friends.Are(owner, id)) Notify.Tell(id, SharedNotice(claim));
             return new Result { Success = true, Claim = claim, Note = eval.Note, Message = L.T("eval.created", ("claim", claim.DisplayName)) };
         }
 
-        private static bool IsOurs(Claim c, ulong steamId)
+        public static string SharedNotice(Claim claim) => L.T("shared.notice", ("owner", claim.OwnerName), ("claim", claim.DisplayName));
+
+        private static bool BelongsTo(Claim c, ulong builder, Vector3 p, SharedBase building = null)
         {
-            var role = c.RoleOf(steamId);
-            return role == Role.Owner || role == Role.Friend;
+            var role = c.RoleOf(builder);
+            return role == Role.Builder ? building?.Contains(p.x, p.z) ?? c.Contains(p.x, p.z) : role == Role.Owner || role == Role.Friend;
         }
 
-        public static bool FitToBase(Claim c, out string note, bool ownOnly = false)
+        public static bool FitToBase(Claim c, out string note, bool ownOnly = false, SharedBase building = null)
         {
             note = null;
             var index = Plugin.Store.Index;
@@ -93,7 +127,7 @@ namespace Verboten.Game
             foreach (var s in World.StructuresIn(c.AnchorX - look, c.AnchorX + look, c.AnchorZ - look, c.AnchorZ + look))
             {
                 var p = s.Position;
-                bool ours = IsOurs(c, s.Owner);
+                bool ours = BelongsTo(c, s.Owner, p, building);
                 if (s.Owner == c.OwnerId && index.At(p.x, p.z) == null) own.Add(p);
                 if (ours && (!ownOnly || s.Owner == c.OwnerId))
                 {
@@ -103,7 +137,7 @@ namespace Verboten.Game
                     minX = Math.Min(minX, p.x); maxX = Math.Max(maxX, p.x);
                     minZ = Math.Min(minZ, p.z); maxZ = Math.Max(maxZ, p.z);
                 }
-                else if (!ours && World.IsActivePlayer(s.Owner))
+                else if (!ours && building?.Contains(p.x, p.z) != true && !c.Contains(p.x, p.z) && World.IsActivePlayer(s.Owner))
                 {
                     blocked.Add((p.x, p.z));
                     blockers.Add(s);
@@ -197,7 +231,7 @@ namespace Verboten.Game
                 var p = s.Position;
                 float far = Math.Max(Math.Abs(p.x - live.AnchorX), Math.Abs(p.z - live.AnchorZ));
                 if (far > look) continue;
-                if (!IsOurs(live, s.Owner))
+                if (!BelongsTo(live, s.Owner, p))
                 {
                     if (World.IsActivePlayer(s.Owner)) blocked.Add((p.x, p.z));
                     continue;
@@ -219,36 +253,36 @@ namespace Verboten.Game
             var at = index.At(p.x, p.z);
             if (at != null)
             {
-                if (!IsOurs(at, builder) || (ownOnly && at.OwnerId != builder)) return false;
-                var fit = Follow(at, p);
+                if (!at.IsOurs(builder) || (ownOnly && at.OwnerId != builder)) return false;
+                var fit = Follow(at, p, builder);
                 if (hint && fit != Fit.Fits) Hint(builder, at, p, fit);
                 return fit == Fit.Fits;
             }
-            var own = Nearest(builder, p, Role.Owner);
-            var ownFit = own != null ? Follow(own, p) : Fit.Full;
+            var own = Nearest(p, c => c.RoleOf(builder) == Role.Owner);
+            var ownFit = own != null ? Follow(own, p, builder) : Fit.Full;
             if (ownFit == Fit.Fits) return true;
-            var friend = ownOnly ? null : Nearest(builder, p, Role.Friend);
-            if (friend != null && Follow(friend, p) == Fit.Fits) return true;
+            var shared = ownOnly ? null : Nearest(p, c => c.RoleOf(builder) == Role.Friend || (c.RoleOf(builder) == Role.Builder && c.Near(p.x, p.z, ClaimGeometry.Gap)));
+            if (shared != null && Follow(shared, p, builder) == Fit.Fits) return true;
             if (hint && own != null) Hint(builder, own, p, ownFit);
             return false;
         }
 
         private enum Fit { Fits, Full, Blocked }
 
-        private static Claim Nearest(ulong steamId, Vector3 p, Role role)
+        private static Claim Nearest(Vector3 p, Func<Claim, bool> fits)
         {
             Claim best = null;
             float bestDistance = float.MaxValue;
             foreach (var c in Plugin.Store.Index.Active)
             {
-                if (c.RoleOf(steamId) != role) continue;
+                if (!fits(c)) continue;
                 float d = c.DistanceTo(p.x, p.z);
                 if (d < bestDistance) { bestDistance = d; best = c; }
             }
             return best;
         }
 
-        private static Fit Follow(Claim claim, Vector3 p)
+        private static Fit Follow(Claim claim, Vector3 p, ulong builder)
         {
             var index = Plugin.Store.Index;
             bool inside = claim.Contains(p.x, p.z);
@@ -264,7 +298,7 @@ namespace Verboten.Game
                 var blocked = new List<(float X, float Z)>();
                 float zone = ClaimGeometry.Zone;
                 foreach (var s in World.StructuresIn(probe.MinX - zone, probe.MaxX + zone, probe.MinZ - zone, probe.MaxZ + zone))
-                    if (!IsOurs(claim, s.Owner) && World.IsActivePlayer(s.Owner)) blocked.Add((s.Position.x, s.Position.z));
+                    if (s.Owner != builder && !BelongsTo(claim, s.Owner, s.Position) && World.IsActivePlayer(s.Owner)) blocked.Add((s.Position.x, s.Position.z));
                 if (blocked.Count > 0)
                 {
                     probe = claim.Clone();
@@ -301,7 +335,7 @@ namespace Verboten.Game
         {
             var claim = Plugin.Store.Index.At(p.x, p.z);
             if (claim == null) return;
-            PendingShrink[claim.Id] = (Time.unscaledTime + ShrinkAfter, IsOurs(claim, remover) ? remover : claim.OwnerId);
+            PendingShrink[claim.Id] = (Time.unscaledTime + ShrinkAfter, claim.IsOurs(remover) ? remover : claim.OwnerId);
         }
 
         public static void ShrinkDue()
@@ -318,32 +352,68 @@ namespace Verboten.Game
             }
         }
 
-        public static void Release(string claimId, ulong tell, ICollection<ulong> players)
+        private static bool Release(string claimId, ulong tell, ICollection<ulong> players)
         {
             PendingShrink.Remove(claimId);
-            ShrinkToBase(claimId, tell, players);
+            return ShrinkToBase(claimId, tell, players);
         }
 
-        public static void ReleaseBetween(ulong a, ulong b)
+        public static bool Separate(ulong owner, ulong leaver, List<string> stays)
         {
-            foreach (var c in Plugin.Store.Index.OwnedBy(a)) Release(c.Id, a, new[] { b });
-            foreach (var c in Plugin.Store.Index.OwnedBy(b)) Release(c.Id, b, new[] { a });
+            bool released = false;
+            foreach (var c in Plugin.Store.Index.Claims)
+            {
+                if (c.OwnerId != owner) continue;
+                if (!c.Builders.Contains(leaver)) released |= Release(c.Id, owner, new[] { leaver });
+                else if (!LetGo(c, leaver, out bool cut)) stays.Add(c.DisplayName);
+                else released |= cut;
+            }
+            return released;
         }
 
-        private static void ShrinkToBase(string claimId, ulong tell, ICollection<ulong> without = null)
+        private static bool LetGo(Claim claim, ulong leaver, out bool cut)
+        {
+            var theirs = new List<(float X, float Z)>();
+            var ours = new List<(float X, float Z)>();
+            var parts = new Dictionary<ulong, int>();
+            if (claim.IsActive)
+                foreach (var s in World.StructuresIn(claim.MinX, claim.MaxX, claim.MinZ, claim.MaxZ))
+                {
+                    if (s.Owner == leaver) { theirs.Add((s.Position.x, s.Position.z)); continue; }
+                    if (!claim.IsOurs(s.Owner)) continue;
+                    ours.Add((s.Position.x, s.Position.z));
+                    parts.TryGetValue(s.Owner, out int count);
+                    parts[s.Owner] = count + 1;
+                }
+            int most = 0;
+            foreach (int count in parts.Values) most = Math.Max(most, count);
+            cut = theirs.Count >= SharedBase.MinParts && !SharedBase.IsSmall(theirs.Count, most);
+            if (cut)
+            {
+                var smaller = ClaimGeometry.CutOut(claim, theirs, ours, SharedBase.MinParts);
+                if (smaller == null) return false;
+                SetBounds(claim.Id, smaller);
+                Plugin.Log.LogInfo($"{claim.DisplayName} was cut back to {smaller.Width:0} x {smaller.Depth:0} m, without the part that {World.NameOf(leaver)} built.");
+            }
+            Plugin.Store.Update(claim.Id, c => c.Builders.Remove(leaver));
+            return true;
+        }
+
+        private static bool ShrinkToBase(string claimId, ulong tell, ICollection<ulong> without = null)
         {
             var live = Plugin.Store.Index.FindById(claimId);
-            if (live == null || !live.IsActive) return;
+            if (live == null || !live.IsActive) return false;
             var standing = new List<(float X, float Z)>();
             foreach (var s in World.StructuresIn(live.MinX, live.MaxX, live.MinZ, live.MaxZ))
                 if (without == null || !without.Contains(s.Owner)) standing.Add((s.Position.x, s.Position.z));
             var probe = live.Clone();
-            if (!ClaimGeometry.ShrinkToBase(probe, standing)) return;
+            if (!ClaimGeometry.ShrinkToBase(probe, standing)) return false;
             Plugin.Store.Update(claimId, c => { c.MinX = probe.MinX; c.MaxX = probe.MaxX; c.MinZ = probe.MinZ; c.MaxZ = probe.MaxZ; });
             Plugin.Log.LogInfo($"{live.DisplayName} shrank with its base to {probe.Width:0} x {probe.Depth:0} m.");
-            if (!Notify.IsHere(tell)) return;
+            if (!Notify.IsHere(tell)) return true;
             Notify.Chat(tell, L.T("shrink.done", ("claim", live.DisplayName), ("w", $"{probe.Width:0}"), ("d", $"{probe.Depth:0}")));
             BorderDisplay.ShowClaim(tell, Plugin.Store.Index.FindById(claimId));
+            return true;
         }
 
         public static void Reset()
@@ -398,7 +468,7 @@ namespace Verboten.Game
                         return true;
                     }
                 }
-                foreach (var s in World.ForeignActiveStructures(c.MinX, c.MaxX, c.MinZ, c.MaxZ, id => IsOurs(c, id)))
+                foreach (var s in StillForeign(c))
                 {
                     var p = s.Position;
                     if (!ClaimGeometry.ShrinkToClear(c, p.x, p.x, p.z, p.z, 0f))
@@ -417,6 +487,12 @@ namespace Verboten.Game
             return true;
         }
 
+        private static List<Structure> StillForeign(Claim c)
+        {
+            return World.ForeignActiveStructures(c.MinX, c.MaxX, c.MinZ, c.MaxZ, c.IsOurs)
+                .GroupBy(s => s.OwnerClientId).Where(parts => parts.Count() >= SharedBase.MinParts).SelectMany(parts => parts).ToList();
+        }
+
         public static Result TakeOver(Claim abandoned, ulong owner, string ownerName, long anchorId, Vector3 anchorAt)
         {
             if (!CanFound(owner)) return Result.Fail(L.T("eval.limit", ("max", MaxClaims)));
@@ -428,6 +504,7 @@ namespace Verboten.Game
             c.OwnerName = ownerName;
             c.Name = null;
             c.Members.Clear();
+            c.Builders.Clear();
             c.Incidents.Clear();
             c.State = ClaimState.Active;
             c.AbsentMinutes = 0;
@@ -437,7 +514,7 @@ namespace Verboten.Game
                 c.AnchorX = anchorAt.x; c.AnchorY = anchorAt.y; c.AnchorZ = anchorAt.z;
             }
 
-            foreach (var s in World.ForeignActiveStructures(c.MinX, c.MaxX, c.MinZ, c.MaxZ, id => IsOurs(c, id)))
+            foreach (var s in StillForeign(c))
             {
                 var p = s.Position;
                 if (!ClaimGeometry.ShrinkToClear(c, p.x, p.x, p.z, p.z, 0f))
@@ -462,25 +539,26 @@ namespace Verboten.Game
                 return true;
             });
             Plugin.Log.LogInfo($"{oldName} taken over by {ownerName} ({owner}).");
-            NewOwner(c.Id, oldName, oldOwner, owner, ownerName);
+            NewOwner(c.Id, oldName, oldOwner, owner, ownerName, abandoned.Builders);
             Notify.Tell(oldOwner, L.T("takeover.notice", ("claim", oldName), ("player", ownerName), ("days", Plugin.Settings.ClaimExpiryDays.Value)));
             return new Result { Success = true, TookOver = true, Claim = Plugin.Store.Index.FindById(c.Id), Message = L.T("takenover.title", ("claim", c.DisplayName)) };
         }
 
-        public static int NewOwner(string claimId, string claimName, ulong oldOwner, ulong newOwner, string newName)
+        public static int NewOwner(string claimId, string claimName, ulong oldOwner, ulong newOwner, string newName, IEnumerable<ulong> oldBuilders)
         {
             var claim = Plugin.Store.Index.FindById(claimId);
             if (claim == null) return 0;
             int moved = World.GiveStructures(claim, oldOwner, newOwner);
-            var friends = Plugin.Store.Friends;
+            var before = new HashSet<ulong>(Plugin.Store.Friends.Of(oldOwner));
+            before.UnionWith(oldBuilders);
             var lost = new List<ulong>();
-            foreach (var f in friends.Of(oldOwner))
-                if (f != newOwner && !friends.Are(newOwner, f) && !(claim.IsServerOwned && claim.RoleOf(f) == Role.Owner)) lost.Add(f);
+            foreach (var id in before)
+                if (!claim.IsOurs(id)) lost.Add(id);
             if (lost.Count > 0) Release(claimId, newOwner, lost);
             string lostText = claim.IsServerOwned ? "owner.lost_server" : "owner.lost";
             foreach (var f in lost) Notify.Tell(f, L.T(lostText, ("claim", claimName), ("player", newName)));
             Plugin.Log.LogInfo($"{claimName}: {moved} structure(s) of {oldOwner} belong to {newName} ({newOwner}) now; "
-                               + $"{lost.Count} friend(s) of the old owner have no rights there any more.");
+                               + $"{lost.Count} friend(s) and co-builder(s) of the old owner have no rights there any more.");
             return moved;
         }
 

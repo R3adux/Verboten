@@ -2,7 +2,7 @@
 <ModMetadata xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
     <Name>Verboten - Base Claims &amp; Anti-Griefing (server-only)</Name>
     <Author>Readux</Author>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <Description><![CDATA[[h1]Build an autolathe. Your base is protected.[/h1]
 Base claims and anti-griefing for multiplayer. Only the host or dedicated server needs it, players join with a plain game.
 
@@ -12,6 +12,7 @@ Strangers can stare at your base all day. Touching it is verboten. And no, a hac
 [olist]
 [*]Your autolathe claims everything you and your friends built around it, plus 5 m, from bedrock to sky. The claim grows and shrinks with your base, up to 50 x 50 m. If that's not enough, put another autolathe at the edge. You get 3 claims and they can touch.
 [img]https://raw.githubusercontent.com/R3adux/Verboten/main/docs/workshop/fackeln.gif[/img]
+[*]You can build a base together first and put the autolathe up last. It covers what all of you built, and everyone with at least 5 parts in it can keep doing everything there. If most of it was built by someone else, they get asked first.
 [*]Friends can do everything you can, on your bases and theirs. Only adding or removing people stays with the owner. If one of you ends the friendship, it ends for both.
 [*]Guests can open the doors at all your bases. That's it.
 [*]Strangers can walk in and look around as long as they like, but doors stay shut for them. Flares at the border and a line in the chat tell them whose base it is. If someone gets locked in, they leave the server, join again and stand outside.
@@ -58,8 +59,8 @@ Admins can rename, delete, hand over and list all bases and reset PINs. On dedic
 [list]
 [*]Claims are always rectangles. A big or weirdly shaped base just gets a few, each with its own autolathe.
 [*]Friendships are always between two players, so a group of four needs six. Annoying, I know.
-[*]Old worlds work too. Every base with an autolathe is protected from the first start, nobody has to rebuild anything. Only if several of you built the same base, become friends first and put the autolathe up again.
-[*]Nobody can claim a base you built, even if you don't have an autolathe yet. The 7 days count there too.
+[*]Old worlds work too. Every base with an autolathe is protected from the first start, nobody has to rebuild anything.
+[*]Nobody can claim a base you built without asking you, even if you don't have an autolathe yet. The 7 days count there too.
 [*]Storms aren't covered. The weather can't read signs.
 [*]You can remove the mod any time. Claims live in their own file, your save stays as it is.
 [/list]
@@ -68,18 +69,14 @@ Admins can rename, delete, hand over and list all bases and reset PINs. On dedic
 Bugs go in the comments, ideally with BepInEx/LogOutput.log.
 [i]Deutsch: Mit Language = Deutsch in der Konfigurationsdatei sind alle Texte im Spiel auf Deutsch.[/i]
 ]]></Description>
-    <ChangeLog><![CDATA[Nobody gets thrown out anymore. Strangers can walk in and look around as long as they like, but doors stay shut for them and touching is still verboten. The setting KickAfterSeconds is gone.
-If you get locked in somewhere, leave the server and join again, then you're standing outside.
-Adding people got a lot easier. /claim guest <name> lets someone open your doors, /claim friend <name> shares everything both ways. Part of the name is enough, typos are fine, and without a name you get whoever is standing next to you. /claim add still works.
-New guests can open the doors at all your bases, not just the one you were standing on. The ones you already had stay as they are.
-A friendship offer now shows up in the chat too, and offering one back counts as a yes.
-Strangers can't drag you around or take your suit anymore while you're asleep or unconscious in a protected base.
-You can't dump things in someone else's base anymore by unpacking a box, splitting a stack or swapping with your hands full. Liquid vacuums stay off there too.
-/claim help has two pages instead of three, with the commands on the first one. /claim check shows the borders too.
-kick and ban in the server console now close the connection over IP as well.
-If the mod is installed twice, only one copy runs, and the log tells you which one.
-Right after a respawn the mod no longer mistakes your old body for you.
-Players don't get red error lines in the chat anymore when a base turns derelict.]]></ChangeLog>
+    <ChangeLog><![CDATA[You don't have to become friends anymore to build a base together. Put the autolathe up whenever you like, it covers what all of you built, and everyone with at least 5 parts in it can keep doing everything there. If most of it was built by someone else, they get asked first.
+Bases you built together that never got a claim get one when this version starts for the first time.
+/claim remove <name> works for co-builders too. If they built a lot there, the claim pulls back from their part instead of swallowing it.
+Someone who gets stuck while joining no longer freezes the server for everyone. After 90 seconds without progress they get disconnected and can simply try again.
+A second sign-in while you're already playing no longer throws you off the server.
+Loose things that get flung out of the world come back to where they were. Before that nobody could click loose things anymore until the server restarted.
+A claim keeps growing with its base after a friendship ended.
+The windows now tell you that /claim guest and /claim friend work without a name if the person is standing next to you.]]></ChangeLog>
     <WorkshopHandle>3860511422</WorkshopHandle>
     <Tags />
     <Dependencies />

@@ -58,11 +58,13 @@ namespace Verboten.Game
                 {
                     ServerMinutes = World.Minute,
                     BuildersKnown = FirstStart.BuildersKnown,
+                    SharedKnown = FirstStart.SharedKnown,
                     Claims = claims,
                     Friendships = Plugin.Store.Friends.ToList(),
                     Guests = Plugin.Store.Friends.GuestList(),
                     Players = Plugin.Players.CopyForSave(),
                     Robots = Robots.CopyForSave(),
+                    Waiting = Agreement.CopyForSave(),
                 });
                 RemoveOrphans(Path.GetDirectoryName(sidecar), saveDirectory.FullName, keep: sidecar);
             }
@@ -173,13 +175,16 @@ namespace Verboten.Game
                 Plugin.Store.Load(file.Claims, file.Friendships, file.Guests);
                 Plugin.Players.Load(file.Players);
                 Robots.Load(file.Robots);
+                Agreement.Load(file.Waiting);
                 World.Minute = file.ServerMinutes;
                 FirstStart.BuildersKnown = file.BuildersKnown;
+                FirstStart.SharedKnown = file.SharedKnown;
                 Plugin.Log.LogInfo($"{Plugin.Store.Index.Count} claim(s) loaded from {sidecar}");
             }
             catch (Exception ex)
             {
                 ClearAll();
+                FirstStart.SharedKnown = true;
                 string kept = KeepBrokenFile(sidecar);
                 Plugin.Log.LogError($"Failed to load claims from '{sidecar}'. Starting WITHOUT claims. " +
                                     $"The file was kept as '{kept}'. Error: {ex}");
@@ -192,6 +197,7 @@ namespace Verboten.Game
             Plugin.Store.Clear();
             Plugin.Players.Clear();
             Robots.Reset();
+            Agreement.Reset();
             World.Minute = 0;
             FirstStart.Reset();
         }
@@ -240,6 +246,8 @@ namespace Verboten.Game
                     Incidents.Reset();
                     Protection.Reset();
                     Markers.Reset();
+                    JoinWatch.Reset();
+                    LostThings.Reset();
                     Hooks.OnWorldLeft();
                 }
                 else if (state == GameState.Joining && !Assets.Scripts.Networking.NetworkManager.IsServer)

@@ -60,9 +60,10 @@ namespace Verboten.Game
 
         public static void WithSnapshot(Action action)
         {
+            var before = _snapshot;
             _snapshot = AllStructures();
             try { action(); }
-            finally { _snapshot = null; }
+            finally { _snapshot = before; }
         }
 
         public static List<Structure> ForeignActiveStructures(float minX, float maxX, float minZ, float maxZ, Func<ulong, bool> isOurs)

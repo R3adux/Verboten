@@ -10,10 +10,8 @@ namespace Verboten.Game
 {
     public static class FirstStart
     {
-        private const int MaxNames = 3;
-        private const float Attached = 4f;
-
         public static bool BuildersKnown;
+        public static bool SharedKnown;
         public static bool NoClaimsFile;
 
         private sealed class Report
@@ -26,21 +24,24 @@ namespace Verboten.Game
         public static void Reset()
         {
             BuildersKnown = false;
+            SharedKnown = false;
             NoClaimsFile = false;
         }
 
         public static void Run()
         {
-            if (BuildersKnown) return;
-            bool claimAutolathes = NoClaimsFile;
+            bool markBuilders = !BuildersKnown, claimShared = !SharedKnown, claimAll = NoClaimsFile;
+            if (!markBuilders && !claimShared) return;
             BuildersKnown = true;
+            SharedKnown = true;
             NoClaimsFile = false;
             try
             {
                 World.WithSnapshot(() =>
                 {
-                    MarkBuildersSeen();
-                    if (claimAutolathes) ClaimAutolathes();
+                    if (markBuilders) MarkBuildersSeen();
+                    if (claimAll) ClaimAutolathes();
+                    else if (claimShared) ClaimSharedBases();
                 });
             }
             catch (Exception ex)
@@ -69,38 +70,44 @@ namespace Verboten.Game
             }
         }
 
-        private static void ClaimAutolathes()
+        private static List<Autolathe> Autolathes()
         {
             var autolathes = new List<Autolathe>();
             foreach (var a in UnityEngine.Object.FindObjectsOfType<Autolathe>())
                 if (a != null && !a.BeingDestroyed && Identity.IsValidSteamId(a.OwnerClientId)) autolathes.Add(a);
-            if (autolathes.Count == 0) return;
             autolathes.Sort((a, b) => a.ReferenceId.CompareTo(b.ReferenceId));
+            return autolathes;
+        }
+
+        private static void ClaimAutolathes()
+        {
+            var autolathes = Autolathes();
+            if (autolathes.Count == 0) return;
 
             var reports = new Dictionary<ulong, Report>();
-            foreach (var a in autolathes)
-            {
-                ulong owner = a.OwnerClientId;
-                var p = a.Position;
-                if (!reports.TryGetValue(owner, out var report)) reports[owner] = report = new Report();
-                if (Plugin.Store.Index.At(p.x, p.z) != null) continue;
-
-                string name = World.NameOf(owner);
-                var result = ClaimActions.Evaluate(owner, name, p, a.ReferenceId);
-                string others = result.Success ? OthersAt(result.Claim) : null;
-                if (result.Success && others == null) result = ClaimActions.CreateFromAnchor(owner, name, p, a.ReferenceId);
-                if (result.Success && others == null)
+            foreach (bool lastTry in new[] { false, true })
+                foreach (var a in autolathes)
                 {
-                    report.ClaimIds.Add(result.Claim.Id);
-                    continue;
+                    ulong owner = a.OwnerClientId;
+                    var p = a.Position;
+                    if (!reports.TryGetValue(owner, out var report)) reports[owner] = report = new Report();
+                    if (Plugin.Store.Index.At(p.x, p.z) != null) continue;
+
+                    string name = World.NameOf(owner);
+                    var result = ClaimActions.CreateFromAnchor(owner, name, p, a.ReferenceId);
+                    if (result.Success)
+                    {
+                        report.ClaimIds.Add(result.Claim.Id);
+                        continue;
+                    }
+                    if (!lastTry) continue;
+                    if (result.Ask != 0) Agreement.Wait(a, result.Ask);
+                    string reason = result.Message + (result.Hint != null ? " " + result.Hint : "");
+                    Plugin.Log.LogInfo($"No claim for the autolathe of {name} ({owner}) at ({p.x:0}, {p.z:0}): {reason}");
+                    if (report.Reasons.Add(reason))
+                        report.Refused.Add(L.T("first.refused", ("anchor", L.Anchor), ("x", $"{p.x:0}"), ("z", $"{p.z:0}"), ("reason", reason)));
                 }
-                string reason = others != null
-                    ? L.T("first.shared", ("player", others), ("anchor", L.Anchor))
-                    : result.Message + (result.Hint != null ? " " + result.Hint : "");
-                Plugin.Log.LogInfo($"No claim for the autolathe of {name} ({owner}) at ({p.x:0}, {p.z:0}): {reason}");
-                if (report.Reasons.Add(reason))
-                    report.Refused.Add(L.T("first.refused", ("anchor", L.Anchor), ("x", $"{p.x:0}"), ("z", $"{p.z:0}"), ("reason", reason)));
-            }
+            LetResidentsStay();
             ClaimActions.RegrowAll();
 
             int count = 0;
@@ -108,14 +115,20 @@ namespace Verboten.Game
             {
                 var claims = new List<Claim>();
                 var remarks = new List<string>();
+                void Remark(string text)
+                {
+                    if (text != null && !remarks.Contains(text)) remarks.Add(text);
+                }
                 foreach (var id in kv.Value.ClaimIds)
                 {
                     var claim = Plugin.Store.Index.FindById(id);
                     if (claim == null) continue;
                     claims.Add(claim);
-                    Plugin.Log.LogInfo($"{claim.DisplayName} ({claim.OwnerId}): {claim.Width:0} x {claim.Depth:0} m around the autolathe at ({claim.AnchorX:0}, {claim.AnchorZ:0}).");
+                    Plugin.Log.LogInfo($"{claim.DisplayName} ({claim.OwnerId}): {claim.Width:0} x {claim.Depth:0} m around the autolathe at ({claim.AnchorX:0}, {claim.AnchorZ:0})" +
+                                       (claim.Builders.Count > 0 ? $", built together with {Texts.Names(claim.Builders)}." : "."));
+                    Remark(Texts.SharedWith(claim));
                     ClaimActions.FitToBase(claim.Clone(), out string note);
-                    if (note != null && !remarks.Contains(note)) remarks.Add(note);
+                    Remark(note);
                 }
                 count += claims.Count;
                 remarks.AddRange(kv.Value.Refused);
@@ -124,32 +137,33 @@ namespace Verboten.Game
             Plugin.Log.LogInfo($"First start in this world: {count} claim(s) for {autolathes.Count} autolathe(s) of {reports.Count} player(s).");
         }
 
-        private static string OthersAt(Claim c)
+        private static void LetResidentsStay()
         {
-            const float zone = ClaimGeometry.Zone, strip = zone + 2f, look = strip + Attached;
-            var around = World.StructuresIn(c.MinX - look, c.MaxX + look, c.MinZ - look, c.MaxZ + look);
-            var others = new List<ulong>();
-            foreach (var s in around)
-            {
-                var p = s.Position;
-                if (s.Owner == c.OwnerId || others.Contains(s.Owner) || !c.Near(p.x, p.z, strip) || !World.IsActivePlayer(s.Owner)) continue;
-                if (c.Near(p.x, p.z, zone) || around.Exists(o => o.Owner == c.OwnerId &&
-                        Math.Abs(o.Position.x - p.x) <= Attached && Math.Abs(o.Position.z - p.z) <= Attached))
-                    others.Add(s.Owner);
-            }
             foreach (var h in Human.AllHumans)
             {
                 if (h == null || Identity.IsBody(h)) continue;
                 ulong id = Identity.SteamIdOf(h);
                 var p = h.Position;
-                if (id == c.OwnerId || others.Contains(id) || !Identity.IsValidSteamId(id) || !c.Contains(p.x, p.z)) continue;
-                if (h.ParentSlot?.Parent != null || RoomController.World.GetRoom(p) != null) others.Add(id);
+                var home = Plugin.Store.Index.At(p.x, p.z);
+                if (home == null || !Identity.IsValidSteamId(id) || home.IsOurs(id)) continue;
+                if (h.ParentSlot?.Parent == null && RoomController.World.GetRoom(p) == null) continue;
+                Plugin.Store.Update(home.Id, c => c.Builders.Add(id));
+                Notify.Tell(id, ClaimActions.SharedNotice(home));
             }
-            if (others.Count == 0) return null;
-            var names = new List<string>();
-            foreach (var id in others)
-                if (names.Count < MaxNames) names.Add(World.NameOf(id));
-            return string.Join(", ", names);
+        }
+
+        private static void ClaimSharedBases()
+        {
+            foreach (var a in Autolathes())
+            {
+                ulong owner = a.OwnerClientId;
+                var p = a.Position;
+                if (Plugin.Store.Index.At(p.x, p.z) != null || Plugin.Store.Index.AbandonedAt(p.x, p.z) != null) continue;
+                if (!World.IsActivePlayer(owner) || !ClaimActions.BuiltTogether(owner, p)) continue;
+                string name = World.NameOf(owner);
+                var result = ClaimActions.CreateFromAnchor(owner, name, p, a.ReferenceId);
+                if (result.Success) Anchor.Announce(owner, name, result);
+            }
         }
     }
 }

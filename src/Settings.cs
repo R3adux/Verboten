@@ -27,7 +27,7 @@ namespace Verboten
                 "How many claims a player can own. A claim covers the base around its autolathe and grows with it, up to 50 x 50 m. " +
                 "For a bigger base, players build another autolathe at the edge: their own claims may touch.");
             ClaimExpiryDays = config.Bind("Claims", "ClaimExpiryDays", 7,
-                "Days (counted only while the server runs) without the owner or a friend online before a claim is abandoned.");
+                "Days (counted only while the server runs) without the owner, a friend or a co-builder online before a claim is abandoned.");
             BuildingInLandingZone = config.Bind("Claims", "BuildingInLandingZone", true,
                 "true: everyone may build at the landing zone (spawn radius + 20 m). " +
                 "false: only admins can build or take things apart there. " +
